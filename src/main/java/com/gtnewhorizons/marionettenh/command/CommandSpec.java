@@ -16,6 +16,8 @@ public final class CommandSpec {
     public final String group;
     public final String summary;
     public final String returns;
+    /** Failures worth knowing about beforehand, code to what it means. */
+    public final Map<String, String> failures;
     public final List<ArgSpec> args;
     /** At most one, or exactly one when oneOfRequired, of these argument names may be given. */
     public final List<String> oneOf;
@@ -35,6 +37,7 @@ public final class CommandSpec {
         group = b.group;
         summary = b.summary;
         returns = b.returns;
+        failures = Collections.unmodifiableMap(new LinkedHashMap<>(b.failures));
         args = Collections.unmodifiableList(new ArrayList<>(b.args));
         oneOf = Collections.unmodifiableList(new ArrayList<>(b.oneOf));
         oneOfRequired = b.oneOfRequired;
@@ -151,6 +154,7 @@ public final class CommandSpec {
         private final String summary;
         private String returns = "";
         private String example = "";
+        private final Map<String, String> failures = new LinkedHashMap<>();
         private final List<ArgSpec> args = new ArrayList<>();
         private final List<String> oneOf = new ArrayList<>();
         private boolean oneOfRequired;
@@ -167,6 +171,11 @@ public final class CommandSpec {
 
         public Builder returns(String text) {
             returns = text;
+            return this;
+        }
+
+        public Builder fails(String code, String when) {
+            failures.put(code, when);
             return this;
         }
 

@@ -13,21 +13,21 @@ It replaces the one-off harness: write a test class, rebuild, launch, read the l
 ## Quick start
 
 It needs Forge and UniMixins, nothing else. Commands for GregTech, NEI, BetterQuesting, OpenComputers and the like say
-so when the mod isn't there. The game can be on Java 8 or newer. Building needs a Java 17+ JDK and Python 3, and `java`
-has to be on the `PATH`. After cloning, build a release (on Windows `python` or `py` for `python3`):
+so when the mod isn't there. The game can be on Java 8 or newer. Building needs Python 3 and any Java from 8 up as
+`java` on the `PATH`: Gradle fetches the newer JDK it builds with by itself. After cloning, build a release (on Windows
+`python` or `py` for `python3`):
 
 ```bash
-python3 scripts/release.py --install-hooks
+python3 scripts/release.py --skip-tests
 ```
 
-```bash
-python3 scripts/release.py
-```
+That's a minute or so, and a good deal longer the first time, while Gradle downloads and decompiles Minecraft. It says
+what it's doing as it goes. Leave out `--skip-tests` to run the unit tests as well. Put this repo's `bin` on your
+`PATH`, which works for `marionette.cmd` on Windows too, or call `bin/marionette` by its path.
 
-The first line has git build a new release after each commit or pull. Put this repo's `bin` on your `PATH`, which works
-for `marionette.cmd` on Windows too. Then go to the repo of the mod you're testing and start its dev client in a test
-world. `--install` puts Marionette in that game's `mods/`. It answers once you're in: creative, muted, no mobs, and
-your own mouse and keyboard locked out of the game.
+Then go to the repo of the mod you're testing and start its dev client in a test world. `--install` puts Marionette in
+that game's `mods/`. It answers once you're in: creative, muted, no mobs, and your own mouse and keyboard locked out of
+the game.
 
 ```bash
 marionette launch --task runClient --install --world test
@@ -39,7 +39,7 @@ Look round, do something, check it, take the mouse back if you want a go yoursel
 marionette state
 marionette give --item minecraft:chest --hotbar 0
 marionette screenshot --name first
-marionette logs --problems
+marionette logs --problems --since-launch
 marionette input-lock --off
 marionette stop
 ```
@@ -48,7 +48,12 @@ Commands look for the game in the current folder and its `run/client` and `run/f
 server, say which with `--dir <game folder>` or `MARIONETTE_DIR`.
 
 Every command prints one JSON object and exits non-zero when it says `"ok":false`, with what went wrong and usually
-what to do next. `marionette help` lists them all.
+what to do next. `marionette help` lists them all, and `marionette help <command>` has one's arguments and, for the
+common ones, a real reply.
+
+A healthy game logs a few errors while it loads. `--since-launch` leaves those out, and `logs --problems` on its own
+shows them. Two more from joining a world are harmless: NEI's `untranslator.cfg` line, and GTNHLib's "Unable to find
+team for player", which it logs just before making a new player's team.
 
 ## What it can do
 
@@ -93,6 +98,10 @@ what to do next. `marionette help` lists them all.
 
 `bin/marionette` runs the last commit on master that built and passed its tests, `bin/marionette-dev` this working
 tree's own build (`./gradlew cliJar`). After changing the command table run `./gradlew generateDocs`.
+
+If you commit here or pull often, `python3 scripts/release.py --install-hooks` has git build a new release in the
+background after each commit or pull. To just use Marionette you don't need it, run `scripts/release.py` again after a
+pull instead.
 
 After `./gradlew cliJar`, `python3 scripts/verify.py --dir run/client` runs most of the commands against a live game and
 checks the answers, with `--gt` when GregTech is there. `scripts/verify_server.py` does the same on a dedicated server.

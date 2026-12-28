@@ -419,7 +419,7 @@ public final class Launcher {
         if (replayed != null) result.putAll(replayed);
         result.put("log", log.getPath());
         // Everything logged from here on is this session's, so logs --problems --cursor this skips the load.
-        result.put("logCursor", LogReader.cursor(gameDir));
+        result.put("logCursor", LogReader.markLaunched(gameDir));
         if (installed != null) result.put("installed", installed);
         if (selfJar != null) result.put("selfJar", selfJar.getPath());
         if (replay) result.put(

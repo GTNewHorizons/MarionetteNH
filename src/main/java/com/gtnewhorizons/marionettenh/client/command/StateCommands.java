@@ -86,7 +86,8 @@ final class StateCommands extends ClientCommands {
         if (mc.thePlayer == null) throw new CommandException("no_player", "not in a world");
         InventoryPlayer inventory = mc.thePlayer.inventory;
         Map<String, Object> out = map("hotbarSlot", (long) inventory.currentItem);
-        out.put("held", item(inventory.getItemStack()));
+        out.put("held", item(inventory.getCurrentItem()));
+        out.put("cursor", item(inventory.getItemStack()));
         out.put("armor", slotList(inventory.armorInventory));
         out.put("main", slotList(inventory.mainInventory));
         return out;
@@ -161,6 +162,16 @@ final class StateCommands extends ClientCommands {
         return fields;
     }
 
+    /** The slot the mouse was on when the screen last drew, null for none or a screen with no slots. */
+    static Slot hoveredSlot(GuiScreen screen) {
+        if (!(screen instanceof GuiContainer)) return null;
+        try {
+            return (Slot) ReflectNames.THE_SLOT.get(screen);
+        } catch (IllegalAccessException e) {
+            return null;
+        }
+    }
+
     Map<String, Object> containerView(GuiContainer gui, boolean includeEmpty) throws IllegalAccessException {
         Map<String, Object> out = map();
         out.put(
@@ -171,8 +182,8 @@ final class StateCommands extends ClientCommands {
         out.put("guiTop", (long) ReflectNames.GUI_TOP.getInt(gui));
         out.put("xSize", (long) ReflectNames.X_SIZE.getInt(gui));
         out.put("ySize", (long) ReflectNames.Y_SIZE.getInt(gui));
-        out.put("held", item(mc.thePlayer.inventory.getItemStack()));
-        Slot hovered = (Slot) ReflectNames.THE_SLOT.get(gui);
+        out.put("cursor", item(mc.thePlayer.inventory.getItemStack()));
+        Slot hovered = hoveredSlot(gui);
         out.put("hoveredSlot", hovered == null ? null : (long) hovered.slotNumber);
         List<?> raw = gui.inventorySlots.inventorySlots;
         out.put("slotCount", (long) raw.size());

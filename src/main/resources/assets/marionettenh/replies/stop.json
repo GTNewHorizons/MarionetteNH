@@ -1,0 +1,4 @@
+{
+  "ok": true,
+  "result": {"gameDir": "/path/to/run/client", "stopped": true, "forced": false, "seconds": 0.728}
+}

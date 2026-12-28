@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "result": {
+    "count": 1,
+    "mods": [
+      {
+        "modid": "marionettenh",
+        "name": "MarionetteNH",
+        "version": "0a2e115",
+        "jar": "marionettenh-0a2e115-dev.jar"
+      }
+    ]
+  }
+}

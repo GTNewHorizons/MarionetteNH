@@ -72,15 +72,23 @@ public final class ObserveSpecs {
             "What the server has down for a player, which isn't always what their client shows: a screen can be open"
                 + " on the client after the server refused it, or the held slots can differ.")
             .arg(string("player", "Player name. Default is you, or the only player on a server."))
+            .arg(bool("inventory", "Add armor and main, every occupied slot as the server has it.").def(Boolean.FALSE))
             .returns(
                 "name, dimension, x, y (the feet), z, yaw, pitch, gameMode, health, food, dead, onGround, flying,"
                     + " sneaking, hotbarSlot, held, cursor (the stack on the mouse), container (class, window and slots"
-                    + " of what the server has open for them, null for only their inventory) and riding.")
+                    + " of what the server has open for them, null for only their inventory) and riding. With inventory also armor and main, each slot's index"
+                    + " and item.")
             .onDedicated()
+            .example("marionette player --inventory")
             .example("marionette @server player --player Developer")
             .build(),
-        CommandSpec.of("inventory", CommandTable.OBSERVE, "The player's inventory, without needing a screen open.")
-            .returns("hotbar slot, armor, and every occupied inventory slot.")
+        CommandSpec.of(
+            "inventory",
+            CommandTable.OBSERVE,
+            "The player's inventory as the client has it, without needing a screen open. For what the server has, use player --inventory.")
+            .returns(
+                "hotbarSlot, held (the item in the hand), cursor (the stack on the mouse), armor and main, the last two with"
+                    + " the index and item of every occupied slot.")
             .example("marionette inventory")
             .build(),
         CommandSpec.of(
@@ -89,7 +97,7 @@ public final class ObserveSpecs {
             "Widgets of the open screen: buttons, text fields, container slots, lists.")
             .arg(bool("empty-slots", "Include empty container slots.").def(Boolean.FALSE))
             .returns(
-                "Screen class and size. Buttons and fields with GUI coordinates, slots with their contents, ModularUI widgets as well."
+                "Screen class and size. Buttons and fields with GUI coordinates, slots with their contents, cursor (the stack on the mouse), ModularUI widgets as well."
                     + " Scrolling lists (GuiSlot, like languages, worlds and servers) with size, selection, scroll and where each visible row is.")
             .example("marionette ui")
             .build(),
@@ -156,6 +164,11 @@ public final class ObserveSpecs {
                         + " or by launch.").wide()
                             .range(0, Long.MAX_VALUE))
             .arg(
+                bool(
+                    "since-launch",
+                    "With problems, leave out what was logged while the game launch started was loading, when even a"
+                        + " healthy one logs a few errors. Errors from joining a world still show.").def(Boolean.FALSE))
+            .arg(
                 string(
                     "baseline",
                     "With problems, leave out the ones listed in this file, as save-baseline wrote it. For the"
@@ -165,13 +178,16 @@ public final class ObserveSpecs {
                     "save-baseline",
                     "With problems, write every problem found (and any baseline's) to this file, to pass as"
                         + " baseline next time.").localPath())
+            .atMostOneOf("cursor", "since-launch")
             .returns(
                 "path, lines, total line count and the charset it was decoded with. When the game is gone the CLI"
                     + " reads the files itself and marks the reply offline:true. With problems: distinct, occurrences,"
                     + " problems (level, logger, thread, message, count, line, stack) and cursor, to pass back next time"
-                    + " so only new ones show.")
+                    + " so only new ones show. since-launch adds a note when launch didn't start this game, and then"
+                    + " lists everything.")
             .offline()
             .onDedicated()
+            .example("marionette logs --problems --since-launch")
             .example("marionette logs --source crash")
             .build(),
         CommandSpec
@@ -311,8 +327,14 @@ public final class ObserveSpecs {
                     "hover",
                     "Hold the mouse at this GUI point, x,y, for a few frames first and during the shot. Works on any"
                         + " open screen, for chat hovers and button tooltips that tooltip can't reach."))
+            .arg(
+                bool(
+                    "no-hover",
+                    "Take the mouse off everything first, to the screen's top left corner. A click leaves it where it"
+                        + " clicked, and that slot's tooltip then covers the stack count.").def(Boolean.FALSE))
+            .atMostOneOf("hover", "no-hover")
             .returns(
-                "path, width, height, bytes and the open screen, with a warning when there is one. With count or a colour: region, total, matched, fraction and the mean colour of the region."
+                "path, width, height, bytes and the open screen, with a warning when there is one, and hoveredSlot when the mouse is on a stack. With count or a colour: region, total, matched, fraction and the mean colour of the region."
                     + " With diff: same, different, fraction, maxDelta, meanDelta, the box around what changed, and image,"
                     + " a copy with the changed pixels in magenta.")
             .example("marionette screenshot --name after-click")

@@ -1,0 +1,27 @@
+{
+  "ok": true,
+  "result": {
+    "mod": "0a2e115",
+    "side": "client",
+    "pid": 23304,
+    "minecraft": "1.7.10",
+    "java": "1.8.0_512",
+    "fileEncoding": "UTF-8",
+    "gameDir": "/path/to/run/client",
+    "input": "lwjgl2",
+    "nei": true,
+    "frozen": false,
+    "inputLocked": true,
+    "label": "capture_replies.py",
+    "muted": true,
+    "idle": {"idleSeconds": 0, "limitSeconds": 1800, "keptSeconds": 0, "closesInSeconds": 1799},
+    "trouble": null,
+    "deobf": true,
+    "redefinition": {"newPrivateMethods": true, "anyChange": false, "vm": "OpenJDK 64-Bit Server VM 25.512-b09"},
+    "uptimeMs": 34706,
+    "wallClock": "2026-12-28T23:00:15Z",
+    "clientThreadRunning": true,
+    "lastFrameMsAgo": 7,
+    "lastTickMsAgo": 32
+  }
+}

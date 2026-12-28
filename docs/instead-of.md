@@ -73,7 +73,7 @@ The usual way of doing something in a GTNH dev setup, and the command that does 
 | `-XX` flags by hand so hotswap takes more than method bodies | `launch --structural`, and `--java jbr` for any change |
 | timing two builds one after the other and guessing whether the gap is noise | `compare --old .. --new .. --command ".."`, which alternates between them and gives the difference with a margin of error |
 | going through Gradle to relaunch a game | `launch --replay`, which also picks up a dev run's newest build from `build/libs` |
-| reading every load error again after each launch | `logs --problems --cursor <launch's logCursor>`, or `--baseline file` |
+| reading every load error again after each launch | `logs --problems --since-launch`, or `--baseline file` |
 | copying a jar into a `mods/` folder another session's game is running from | `mods-in-use` first, and `launch --install`, which won't change a jar under a running game |
 | looking through java processes for a server someone forgot | `games`, and `games --stop-idle` to close the unused ones |
 | a game that closed itself in the middle of a long quiet test | `keep --for 3h`, or `launch --keep 3h` |

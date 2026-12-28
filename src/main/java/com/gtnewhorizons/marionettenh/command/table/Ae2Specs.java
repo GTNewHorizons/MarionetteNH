@@ -5,6 +5,7 @@ import static com.gtnewhorizons.marionettenh.command.ArgSpec.choice;
 import static com.gtnewhorizons.marionettenh.command.ArgSpec.integer;
 import static com.gtnewhorizons.marionettenh.command.ArgSpec.number;
 import static com.gtnewhorizons.marionettenh.command.ArgSpec.string;
+import static com.gtnewhorizons.marionettenh.command.table.SharedArgs.DIM;
 
 import java.util.Arrays;
 import java.util.List;
@@ -20,7 +21,7 @@ public final class Ae2Specs {
 
     private static final ArgSpec[] WHERE = {
         integer("x", "Block x of anything on the network. Default is what the" + " crosshair is on."),
-        integer("y", "Block y."), integer("z", "Block z."), integer("dim", "Dimension. Default is the player's."),
+        integer("y", "Block y."), integer("z", "Block z."), DIM,
         choice(
             "side",
             "The part on this side of a cable, when it's on another network than the cable.",

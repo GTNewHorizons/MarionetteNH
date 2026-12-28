@@ -28,7 +28,7 @@ class LogReaderTest {
 
     private Map<String, Object> args(String source, long lines, String grep) {
         Map<String, Object> raw = new LinkedHashMap<>();
-        raw.put("source", source);
+        if (source != null) raw.put("source", source);
         raw.put("lines", lines);
         if (grep != null) raw.put("grep", grep);
         return CommandTable.get("logs")
@@ -40,6 +40,36 @@ class LogReaderTest {
             .toFile();
         dir.mkdirs();
         return new File(dir, name);
+    }
+
+    @Test
+    void sinceLaunchLeavesOutWhatWasLoggedWhileLoading() throws Exception {
+        File log = log("fml-client-latest.log");
+        temp.resolve("marionette")
+            .toFile()
+            .mkdirs();
+        String load = "[10:00:01] [main/ERROR] [FML/]: load noise";
+        Files.write(log.toPath(), Arrays.asList("[10:00:00] [main/INFO] [FML/]: start", load));
+        LogReader.markLaunched(temp.toFile());
+        Files.write(
+            log.toPath(),
+            Collections.singletonList("[10:05:00] [Client thread/ERROR] [Mod/]: broke"),
+            java.nio.file.StandardOpenOption.APPEND);
+        Map<String, Object> args = args(null, 10, null);
+        args.put("problems", true);
+        assertEquals(
+            2L,
+            LogReader.read(temp.toFile(), args)
+                .get("distinct"));
+        args.put("since-launch", true);
+        Map<String, Object> since = LogReader.read(temp.toFile(), args);
+        assertEquals(1L, since.get("distinct"));
+        assertEquals(null, since.get("note"));
+        // Started by hand since, so the mark is for a log that's gone
+        Files.write(log.toPath(), Arrays.asList("[11:00:00] [main/INFO] [FML/]: start", load));
+        Map<String, Object> other = LogReader.read(temp.toFile(), args);
+        assertEquals(1L, other.get("distinct"));
+        assertTrue(other.get("note") != null);
     }
 
     @Test

@@ -1,0 +1,24 @@
+{
+  "ok": true,
+  "result": {
+    "name": "Developer",
+    "dimension": 0,
+    "x": 960.5,
+    "y": 4.0,
+    "z": -604.5,
+    "yaw": -90.0,
+    "pitch": 24.687,
+    "gameMode": "creative",
+    "health": 20.0,
+    "food": 20,
+    "dead": false,
+    "onGround": true,
+    "flying": false,
+    "sneaking": false,
+    "hotbarSlot": 0,
+    "held": {"id": "minecraft:chest", "meta": 0, "count": 1},
+    "cursor": null,
+    "container": {"class": "net.minecraft.inventory.ContainerChest", "window": 1, "slots": 63},
+    "riding": null
+  }
+}

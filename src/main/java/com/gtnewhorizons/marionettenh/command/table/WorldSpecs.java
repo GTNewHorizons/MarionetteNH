@@ -5,6 +5,7 @@ import static com.gtnewhorizons.marionettenh.command.ArgSpec.choice;
 import static com.gtnewhorizons.marionettenh.command.ArgSpec.integer;
 import static com.gtnewhorizons.marionettenh.command.ArgSpec.number;
 import static com.gtnewhorizons.marionettenh.command.ArgSpec.string;
+import static com.gtnewhorizons.marionettenh.command.table.SharedArgs.DIM;
 
 import java.util.Arrays;
 import java.util.List;
@@ -194,7 +195,7 @@ public final class WorldSpecs {
                 + " with the world and come back after a restart, until released.")
             .arg(integer("x", "Block x inside the chunk to hold, with z. Default is where the player stands."))
             .arg(integer("z", "Block z, with x."))
-            .arg(integer("dim", "Dimension. Default is the player's, or the overworld on a server."))
+            .arg(DIM)
             .arg(
                 integer("radius", "Also hold this many chunks out on every side.").def(0L)
                     .range(0, 8))
@@ -219,7 +220,7 @@ public final class WorldSpecs {
                 + " back.")
             .arg(integer("x", "Block x inside the chunk, with z. Default is where the player stands."))
             .arg(integer("z", "Block z, with x."))
-            .arg(integer("dim", "Dimension. Default is the player's, or the overworld on a server."))
+            .arg(DIM)
             .arg(
                 bool(
                     "unload",
@@ -258,7 +259,7 @@ public final class WorldSpecs {
             .arg(integer("x", "Block x. Default is what the crosshair is on."))
             .arg(integer("y", "Block y."))
             .arg(integer("z", "Block z."))
-            .arg(integer("dim", "Dimension. Default is the player's."))
+            .arg(DIM)
             .arg(bool("nbt", "Include tile entity NBT.").def(Boolean.TRUE))
             .arg(
                 bool("load", "Load the chunk if it isn't. With false, an unloaded one fails with not_loaded.")
@@ -276,7 +277,7 @@ public final class WorldSpecs {
             .arg(integer("x", "Centre x. Default is the player."))
             .arg(integer("y", "Centre y."))
             .arg(integer("z", "Centre z."))
-            .arg(integer("dim", "Dimension. Default is the player's."))
+            .arg(DIM)
             .arg(
                 integer("radius", "Half the side of the cube.").def(8L)
                     .range(0, 64))
@@ -310,7 +311,7 @@ public final class WorldSpecs {
             .arg(integer("x", "Block x. Default is what the crosshair is on."))
             .arg(integer("y", "Block y."))
             .arg(integer("z", "Block z."))
-            .arg(integer("dim", "Dimension. Default is the player's."))
+            .arg(DIM)
             .arg(SharedArgs.ROOT_PLAYER)
             .returns(
                 "value and its class. In the pack vanilla members have SRG names like field_71439_g, mod members keep theirs.")
@@ -348,7 +349,7 @@ public final class WorldSpecs {
             .arg(integer("x", "Block x. Default is what the crosshair is on."))
             .arg(integer("y", "Block y."))
             .arg(integer("z", "Block z."))
-            .arg(integer("dim", "Dimension. Default is the player's."))
+            .arg(DIM)
             .arg(SharedArgs.ROOT_PLAYER)
             .returns(
                 "owner, type, before and after. A warning for a static final field, whose users may have the old value compiled in."
@@ -370,7 +371,7 @@ public final class WorldSpecs {
             .arg(string("block", "Block as modid:name or modid:name@meta. air clears.").def("minecraft:air"))
             .arg(string("replace", "Only replace blocks whose id@meta matches this regex."))
             .arg(bool("hollow", "Only the outer shell gets the block, the inside becomes air.").def(Boolean.FALSE))
-            .arg(integer("dim", "Dimension. Default is the player's."))
+            .arg(DIM)
             .arg(
                 bool(
                     "update",
@@ -389,7 +390,7 @@ public final class WorldSpecs {
             .arg(integer("x", "Centre x. Default is the player."))
             .arg(integer("y", "Centre y."))
             .arg(integer("z", "Centre z."))
-            .arg(integer("dim", "Dimension. Default is the player's."))
+            .arg(DIM)
             .arg(number("radius", "Half the side of the cube.").def(16L))
             .arg(string("class", "Only entities whose class or registered name matches this regex."))
             .arg(bool("nbt", "Include each entity's NBT.").def(Boolean.FALSE))
@@ -469,7 +470,7 @@ public final class WorldSpecs {
                 number("pitch", "Player pitch in degrees.").def(0L)
                     .range(-90, 90))
             .arg(bool("sneak", "Sneak, so the clicked block isn't activated first.").def(Boolean.FALSE))
-            .arg(integer("dim", "Dimension. Default is the overworld."))
+            .arg(DIM)
             .returns(
                 "used, consumed, the clicked block and placedAt, the block next to the clicked face, with block, meta and tile class.")
             .onDedicated()
@@ -486,7 +487,7 @@ public final class WorldSpecs {
             .arg(integer("x2", "Opposite corner x, to list every powered block in a box."))
             .arg(integer("y2", "Opposite corner y."))
             .arg(integer("z2", "Opposite corner z."))
-            .arg(integer("dim", "Dimension. Default is the overworld."))
+            .arg(DIM)
             .returns(
                 "For a block: powered, power (strongest input), strongPower, inputs per side with the block it comes from, and outputs per side. For a box: powered blocks with their power.")
             .onDedicated()
@@ -496,7 +497,7 @@ public final class WorldSpecs {
             .arg(integer("x", "Block x.").required())
             .arg(integer("y", "Block y.").required())
             .arg(integer("z", "Block z.").required())
-            .arg(integer("dim", "Dimension. Default is the overworld."))
+            .arg(DIM)
             .arg(integer("from", "First slot to list."))
             .arg(integer("to", "Last slot to list."))
             .arg(bool("all", "Include empty slots.").def(Boolean.FALSE))
@@ -513,7 +514,9 @@ public final class WorldSpecs {
                     "south",
                     "west",
                     "east"))
-            .returns("tile, size, stackLimit, filled, and slots with their item, count and NBT. sideSlots with --side.")
+            .returns(
+                "tile, size, stackLimit, filled, and slots, each with slot and item (id, meta, count and nbt). sideSlots with"
+                    + " --side.")
             .onDedicated()
             .example("marionette inv --x 28 --y 92 --z 9 --dim 180")
             .build(),
@@ -531,7 +534,7 @@ public final class WorldSpecs {
                     .range(1, 1000000))
             .arg(string("nbt", "Tag as /give writes it, such as {heat:0}. A byte array is [B;1,2,3]."))
             .arg(bool("clear", "Empty the slot."))
-            .arg(integer("dim", "Dimension. Default is the overworld."))
+            .arg(DIM)
             .exactlyOneOf("item", "clear")
             .returns("slot, before and after.")
             .onDedicated()
@@ -554,7 +557,7 @@ public final class WorldSpecs {
             .arg(integer("x", "Block x for root tile or power."))
             .arg(integer("y", "Block y."))
             .arg(integer("z", "Block z."))
-            .arg(integer("dim", "Dimension. Default is the overworld."))
+            .arg(DIM)
             .arg(
                 string(
                     "name",
@@ -611,7 +614,7 @@ public final class WorldSpecs {
             .arg(integer("x2", "The opposite corner's x."))
             .arg(integer("y2", "The opposite corner's y."))
             .arg(integer("z2", "The opposite corner's z."))
-            .arg(integer("dim", "Dimension. Default is the overworld."))
+            .arg(DIM)
             .returns(
                 "name, file, dim, from, to, volume, blocks (not air), tiles and bytes. Without a name: dir and snapshots.")
             .onDedicated()

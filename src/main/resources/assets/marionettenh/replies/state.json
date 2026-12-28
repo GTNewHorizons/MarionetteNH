@@ -1,0 +1,40 @@
+{
+  "ok": true,
+  "result": {
+    "screen": "net.minecraft.client.gui.inventory.GuiChest",
+    "display": {"width": 854, "height": 480, "scale": 2},
+    "fps": 118,
+    "clientTicks": 131,
+    "frozen": false,
+    "inputLocked": true,
+    "eventCursor": 10,
+    "singleplayer": true,
+    "hudHidden": false,
+    "uptimeMs": 15362,
+    "wallClock": "2026-12-28T22:59:56Z",
+    "world": {"dimension": 0, "time": 135, "remote": true, "serverTime": 136},
+    "player": {
+      "name": "Developer",
+      "x": 960.5,
+      "y": 5.62,
+      "z": -604.5,
+      "feetY": 4.0,
+      "yaw": -90.0,
+      "pitch": 24.687,
+      "health": 20.0,
+      "hotbarSlot": 0,
+      "held": {"id": "minecraft:chest", "meta": 0, "count": 1, "name": "Chest"},
+      "gameMode": "creative",
+      "target": {
+        "type": "block",
+        "x": 963,
+        "y": 4,
+        "z": -605,
+        "side": 4,
+        "block": "minecraft:chest",
+        "meta": 2,
+        "tile": "net.minecraft.tileentity.TileEntityChest"
+      }
+    }
+  }
+}

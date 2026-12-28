@@ -1,6 +1,166 @@
 # marionette commands
 
 Generated from `CommandTable`. Do not edit by hand. Run `gradlew generateDocs` after changing it.
+`marionette help <command>` prints the same for one command.
+
+The replies shown are real ones, with long lists cut short. `expect --path` and `--fields` take paths inside `result`,
+such as `slots[0].item.count`.
+
+## Index
+
+**Session**
+
+- [`version`](#version) Which Marionette this CLI is.
+- [`hello`](#hello) Check the connection and see which game is on the other end.
+- [`launch`](#launch) Start the game from a Gradle task and block until it has loaded.
+- [`stop`](#stop) Quit the game and wait until it has gone.
+- [`keep`](#keep) Hold this game open, or see when it would close.
+- [`games`](#games) List every game with Marionette in it running on this machine.
+- [`mods-in-use`](#mods-in-use) List the live games loading their mods from this game folder's mods/.
+- [`instances`](#instances) List the folders launch --instance and --username made next to this game folder, or remove some.
+- [`monitor`](#monitor) Print a JSON line for each thing worth knowing about the game the moment it happens.
+- [`expect`](#expect) Fail when the reply before this one isn't what it should be.
+- [`quit`](#quit) Close the game cleanly, through mc.shutdown() or the server's own shutdown.
+- [`window-title`](#window-title) Read or set the game window's title bar, so someone with several games open can tell whose this one is.
+
+**Observe**
+
+- [`state`](#state) Snapshot of the client: screen, world, player, ticks, fps, event cursor.
+- [`threads`](#threads) Show what the game's threads are doing.
+- [`packets`](#packets) Watch what crosses the wire for a few seconds.
+- [`player`](#player) What the server has down for a player, which isn't always what their client shows.
+- [`inventory`](#inventory) The player's inventory as the client has it, without needing a screen open.
+- [`ui`](#ui) Widgets of the open screen: buttons, text fields, container slots, lists.
+- [`tooltip`](#tooltip) Hover the real mouse over a slot or point and capture what NEI actually draws.
+- [`events`](#events) Read the event log from a cursor.
+- [`logs`](#logs) Tail a game log, or read the newest crash report.
+- [`wait-for`](#wait-for) Block until a condition holds.
+- [`screenshot`](#screenshot) Save a screenshot of the finished frame through the game's own path.
+- [`video`](#video) Record the game's picture and sound to a file.
+
+**Act**
+
+- [`click-slot`](#click-slot) Click a container slot with a real mouse event, through the normal GUI and NEI handling.
+- [`click-at`](#click-at) Click a GUI point with a real mouse event.
+- [`drag`](#drag) Press a mouse button at one GUI point, move to another a step a frame while it's held, and let go.
+- [`click-list`](#click-list) Click a row of a scrolling list (GuiSlot) by index with a real mouse click, scrolling it into view first.
+- [`scroll`](#scroll) Turn the mouse wheel with real events.
+- [`key`](#key) Press a key with a real keyboard event.
+- [`close`](#close) Close the open screen with a real Escape, the way a player would.
+- [`type`](#type) Type text with real keyboard events, into whatever has focus.
+- [`chat-click`](#chat-click) Click a piece of chat text with a real mouse event, the way a player would.
+- [`chat-print`](#chat-print) Print a chat component into your own chat from JSON.
+- [`send-packet`](#send-packet) Send the server a payload written by hand on a mod's FML channel.
+- [`sync`](#sync) Wait until the server has handled everything this client has sent.
+- [`window-click`](#window-click) Send the server a vanilla slot click written by hand.
+- [`look`](#look) Turn the player, by angles or towards a world position.
+- [`use`](#use) Right click in the world with a real mouse event, or whatever the controls have use on (see bind).
+- [`attack`](#attack) Left click in the world with a real mouse event.
+- [`bind`](#bind) See what the game's controls are bound to, or bind an action to another key for a test.
+- [`play`](#play) Run a list of timed inputs inside the game, a tick at a time: walk, jump, turn, mine, fight.
+- [`chat`](#chat) Send a chat message or /command as the player would.
+- [`world`](#world) Create or load a singleplayer world from the main menu.
+- [`connect`](#connect) Join a multiplayer server from the menus, the same way Direct Connect does, and wait until in the world.
+- [`language`](#language) Switch the game's language and reload resources, the same as picking it in the language screen.
+- [`input-lock`](#input-lock) Lock your real mouse and keyboard out of the game, so only Marionette drives it.
+
+**Time**
+
+- [`tick-freeze`](#tick-freeze) Stop the world, in singleplayer or on a dedicated server.
+- [`tick-unfreeze`](#tick-unfreeze) Let the world run again.
+- [`tick-step`](#tick-step) While frozen, run exactly N ticks and stop again.
+- [`tick-warp`](#tick-warp) Run the server faster than 20 ticks a second by adding whole extra ticks after each real one.
+
+**World**
+
+- [`command`](#command) Run a server command as the console and get its output back directly.
+- [`op`](#op) Op or deop a player with the UUID they really join with.
+- [`push-packet`](#push-packet) Send a player's client a payload written by hand on a mod's FML channel.
+- [`weather`](#weather) Set the weather and time of day, and hold them so rain or nightfall can't spoil a run of screenshots.
+- [`safe`](#safe) Make a test player safe in one go: creative.
+- [`drop-connection`](#drop-connection) Cut a player's connection from the server's end.
+- [`net-lag`](#net-lag) Give a connection the lag of a real one, singleplayer included.
+- [`hurt`](#hurt) Damage or kill a player through the game's own damage code, armour, charms, graves and all.
+- [`chunk-load`](#chunk-load) Hold chunks loaded with a Forge chunk ticket, so machines keep running on a server with nobody online.
+- [`chunk`](#chunk) Look at one chunk on the server without loading it: whether it's loaded and what keeps it so.
+- [`block`](#block) Read a block and its tile entity from the server, and in a client compare it with what the client has.
+- [`scan`](#scan) Count the blocks in a cube and list its tile entities.
+- [`peek`](#peek) Read any field or call a getter on a live object by path.
+- [`poke`](#poke) Set a field on a live object by path: flip a config flag.
+- [`fill`](#fill) Fill a box with a block, which 1.7.10 has no command for.
+- [`entities`](#entities) List the entities in a cube, and optionally remove them.
+- [`tp`](#tp) Move a player anywhere, other dimensions included, with no portal or rocket.
+- [`give`](#give) Put an exact stack in an exact slot, NBT included, and optionally in the hand.
+- [`use-item`](#use-item) Right-click a block face with an item as a fake player on the server.
+- [`redstone`](#redstone) Redstone power at a block as machines and conduits see it.
+- [`inv`](#inv) List the slots of any tile entity's inventory, NBT included.
+- [`inv-set`](#inv-set) Put an exact stack, NBT included, in one slot of any tile entity's inventory, or empty it.
+- [`watch`](#watch) Record a value every server tick and write a line only when it changes.
+- [`record`](#record) Write a CSV row for every server tick until stopped.
+- [`snapshot`](#snapshot) Save a box of blocks and tile entities to a file, to put back with restore.
+- [`restore`](#restore) Put a snapshot back: every block, its meta and its tile entity, multipart tiles included.
+- [`items`](#items) Find items by display name or registry id, including every GT meta item.
+- [`recipes`](#recipes) Look recipes up in the live game and return them directly.
+- [`oc-analyze`](#oc-analyze) What an OpenComputers geolyzer's analyze() reports for a block, without building a computer.
+- [`oc-call`](#oc-call) Call a callback on the component OpenComputers gives a computer for a block face.
+- [`oc-run`](#oc-run) Run a Lua script on a real OpenComputers computer in the world and get back what it printed and returned.
+- [`oc-screen`](#oc-screen) Read the text on an OpenComputers screen.
+
+**GregTech**
+
+- [`gt-machine`](#gt-machine) Everything about a GT machine: scanner text.
+- [`gt-build`](#gt-build) Build a GT multiblock's casings around its controller through StructureLib.
+- [`gt-place`](#gt-place) Place a GT machine or hatch at a position through the item's own placement code, replacing what's there.
+- [`gt-feed`](#gt-feed) Give a GT machine power, items, fluid or maintenance, and optionally wait for a recipe to run.
+- [`gt-ores`](#gt-ores) Place GregTech ores the way world gen does.
+
+**Applied Energistics 2**
+
+- [`ae-network`](#ae-network) An ME network from any block on it, without opening a terminal.
+- [`ae-pattern`](#ae-pattern) Encode a pattern and put it in an ME interface, with no pattern terminal and no blank patterns.
+- [`ae-craft`](#ae-craft) Order something from an ME network's autocrafting, as a terminal would, and optionally wait for it.
+
+**Quests**
+
+- [`quests`](#quests) List the BetterQuesting quest lines, or find quests by name, text or quest line in the live quest database.
+- [`quest`](#quest) Show one quest the way the quest book holds it.
+- [`quest-edit`](#quest-edit) Change a quest through the same server path the in-game editor uses.
+- [`quest-create`](#quest-create) Make a new quest like the designer's New Quest tool.
+- [`quest-delete`](#quest-delete) Delete a quest the way the editor does, which also takes it out of every quest line and every other quest's prerequisites.
+- [`quest-line`](#quest-line) Show a quest line or change it like the designer and line editor do.
+- [`quest-save`](#quest-save) Write the quest database out with BetterQuesting's own /bq_admin default save and wait until every file is on disk.
+- [`quest-load`](#quest-load) Load the quest database from DefaultQuests like /bq_admin default load.
+
+**Code**
+
+- [`mods`](#mods) List the loaded mods with versions and jars.
+- [`class-info`](#class-info) Show a class as it really is at runtime, mixins included, and which jar it came from.
+- [`link-scan`](#link-scan) Check before a launch that the jars in mods/ still link.
+- [`run`](#run) Run Java of your own inside the game.
+- [`side-check`](#side-check) Find code that can run on a dedicated server but uses something client only.
+- [`hotswap`](#hotswap) Swap rebuilt classes into the running game, so a code change doesn't cost a relaunch.
+- [`sqlite`](#sqlite) Run a query on a SQLite file in the game folder.
+- [`hold`](#hold) Stop the next thread that gets to a method and keep it there for a few seconds while the rest of the game runs.
+
+**Profile**
+
+- [`perf`](#perf) Measure the running game for a few seconds: frame times, server tick times, GC, allocation and what's loaded.
+- [`profile`](#profile) Sample where a thread spends its time and return the hottest methods.
+- [`compare`](#compare) Run one command on two servers in turns and compare every number in the replies.
+
+**Render**
+
+- [`render-list`](#render-list) Record the tile entities the client draws with a special renderer over the next frames.
+- [`f3`](#f3) Angelica's F3 screen: list its entries, switch one, or open and close the overlay.
+- [`capture-frame`](#capture-frame) Take a RenderDoc capture of the next frames.
+
+**Dump**
+
+- [`dump-tooltips`](#dump-tooltips) Write the tooltip of every NEI item to a file.
+- [`dump-recipes`](#dump-recipes) Write recipes to a file: crafting, furnace, GregTech maps and NEI handlers.
+- [`dump-ores`](#dump-ores) Write the ore dictionary to a file.
+- [`dump-blocks`](#dump-blocks) Write every registered block to a file with its class chain.
+- [`dump-config`](#dump-config) Write every file in the config folder to a file, with each Forge .cfg setting as its own row.
 
 ## Session
 
@@ -32,6 +192,36 @@ Returns: Mod, Minecraft and Java versions, game folder, input backend, whether t
 
 ```bash
 marionette hello
+```
+
+```json
+{
+  "ok": true,
+  "result": {
+    "mod": "0a2e115",
+    "side": "client",
+    "pid": 23304,
+    "minecraft": "1.7.10",
+    "java": "1.8.0_512",
+    "fileEncoding": "UTF-8",
+    "gameDir": "/path/to/run/client",
+    "input": "lwjgl2",
+    "nei": true,
+    "frozen": false,
+    "inputLocked": true,
+    "label": "capture_replies.py",
+    "muted": true,
+    "idle": {"idleSeconds": 0, "limitSeconds": 1800, "keptSeconds": 0, "closesInSeconds": 1799},
+    "trouble": null,
+    "deobf": true,
+    "redefinition": {"newPrivateMethods": true, "anyChange": false, "vm": "OpenJDK 64-Bit Server VM 25.512-b09"},
+    "uptimeMs": 34706,
+    "wallClock": "2026-12-28T23:00:15Z",
+    "clientThreadRunning": true,
+    "lastFrameMsAgo": 7,
+    "lastTickMsAgo": 32
+  }
+}
 ```
 
 ### `launch`
@@ -72,10 +262,76 @@ Answered by the CLI itself, no running game needed.
 
 Give at most one of `world`, `server`.
 
-Returns: ready, seconds and usualSeconds (how long it has taken here before), gameDir, log, logCursor (pass to logs --problems --cursor to see only what goes wrong from now on) and the hello reply, whose label is what the game put in its title bar. withMods with with-mod (jar, what it replaced, and the modids and versions loaded from it), withoutMods when jars were set aside, installed with install, selfJar when this repo's full pack got the release's own mod jar (-PfullPack.selfJar) rather than building the working tree, redefinition with structural, replayed (the java it ran), replayRecord (the record it started from) and newerBuilds (jars swapped for newer builds), and instance and target for a second player or instance. On failure, other_session when another session's game is there, else whether the process is alive, its exit code, the end of its log, the newest crash report and usualSeconds. When the shell call it runs in has a time limit (MARIONETTE_MAX_BLOCK_SECONDS, see help) it stops waiting before that, and fails with code still_waiting, next, the commands that finish what it had left, and progress, the last lines of its log, while the game carries on loading. Fails with code crashed as soon as the game writes a crash report while loading, even if it stays up on a crash screen, and with code trouble when it comes up on a death, crash or error screen, or its --world join is stuck for a minute. alerts carries any trouble seen on the way. Fails with code mods_in_use, before touching anything, when --install, --without-mod, --with-mod or a Gradle full pack task would change the jars in a mods/ folder another live game loads from, which --instance folders share with their base. A Gradle dev run with no Marionette jar in mods/, and nothing in the project's build or --gradle-args naming it, is refused with code no_marionette before Gradle starts: pass --install. Fails with code fml_error as soon as FML stops before any mod's preInit (duplicate mods, a missing dependency, wrong Minecraft version, a dependency cycle), with fmlErrors saying which, since Marionette never starts there. A game that finishes loading with no Marionette answering fails with code loaded_without_marionette ten seconds after FML says it has loaded, with loadedLine. Either way that's well before the timeout, and launch closes the game it started (closedGame) since nothing can drive it.
+Returns: ready, seconds and usualSeconds (how long it has taken here before), inWorldSeconds with --world (also counted from the start of launch, not on top of seconds), gameDir, log, logCursor (where loading ended in the log, which logs --problems --since-launch starts from) and hello, the hello reply, whose label is what the game put in its title bar. safe with --world. installed with install, withMods with with-mod (jar, what it replaced, and the modids and versions loaded from it), withoutMods when jars were set aside, selfJar when this repo's full pack got the release's own mod jar (-PfullPack.selfJar) rather than building the working tree, redefinition with structural, and instance and target for a second player or instance. With replay: replayed (the java it ran), replayRecord (the record it started from) and newerBuilds (jars swapped for newer builds). alerts carries any trouble seen on the way. A failure also says whether the process is alive, its exit code, the end of its log and the newest crash report.
+
+Fails with:
+
+- `still_waiting`: The shell call it runs in is nearly out of time (MARIONETTE_MAX_BLOCK_SECONDS, see help). The game carries on loading, next has the commands that finish what was left and progress the last lines of its log.
+- `no_marionette`: A Gradle dev run with no Marionette jar in mods/ and nothing in the project's build or --gradle-args naming it. Refused before Gradle starts, pass --install.
+- `other_session`: Another session's game is in that folder.
+- `mods_in_use`: --install, --without-mod, --with-mod or a Gradle full pack task would change the jars in a mods/ folder another live game loads from, which --instance folders share with their base. Refused before touching anything.
+- `crashed`: The game wrote a crash report while loading, even if it stays up on a crash screen.
+- `trouble`: It came up on a death, crash or error screen, or its --world join is stuck for a minute.
+- `fml_error`: FML stopped before any mod's preInit: duplicate mods, a missing dependency, wrong Minecraft version, a dependency cycle. fmlErrors says which. launch closes the game (closedGame), nothing can drive it.
+- `loaded_without_marionette`: FML said it had loaded and nothing answered for ten seconds. loadedLine is that line, and launch closes the game.
 
 ```bash
 marionette launch --task runFullPackClient --world mytest --restart
+```
+
+```json
+{
+  "ok": true,
+  "result": {
+    "ready": true,
+    "seconds": 9.627,
+    "usualSeconds": 11.004,
+    "gameDir": "/path/to/run/client",
+    "log": "/path/to/run/client/marionette/launch.log",
+    "logCursor": 199391,
+    "hello": {
+      "mod": "0a2e115",
+      "side": "client",
+      "pid": 23304,
+      "minecraft": "1.7.10",
+      "java": "1.8.0_512",
+      "fileEncoding": "UTF-8",
+      "gameDir": "/path/to/run/client",
+      "input": "lwjgl2",
+      "nei": true,
+      "frozen": false,
+      "inputLocked": true,
+      "label": "capture_replies.py",
+      "muted": true,
+      "idle": {"idleSeconds": 0, "limitSeconds": 1800, "keptSeconds": 0, "closesInSeconds": 1800},
+      "trouble": null,
+      "deobf": true,
+      "redefinition": {"newPrivateMethods": true, "anyChange": false, "vm": "OpenJDK 64-Bit Server VM 25.512-b09"},
+      "uptimeMs": 7882,
+      "wallClock": "2026-12-28T22:59:49Z",
+      "clientThreadRunning": true,
+      "lastFrameMsAgo": 6
+    },
+    "world": "marionette-replies",
+    "inWorldSeconds": 10.927,
+    "safe": {
+      "player": "Developer",
+      "gameMode": "creative",
+      "flying": true,
+      "onGround": false,
+      "health": 20.0,
+      "difficulty": "PEACEFUL",
+      "mobSpawning": false,
+      "killed": [],
+      "dimension": 0,
+      "x": 960.5,
+      "y": 4.0,
+      "z": -604.5,
+      "airBelow": 0,
+      "overVoid": false
+    }
+  }
+}
 ```
 
 ### `stop`
@@ -90,10 +346,17 @@ Answered by the CLI itself, no running game needed.
 | --- | --- | --- | --- | --- |
 | `--timeout` | number | no | `30` | Seconds to wait before killing it. |
 
-Returns: stopped, forced and seconds, and restoredMods when launch --without-mod had set jars aside.
+Returns: stopped, forced and seconds, and restoredMods when launch --without-mod had set jars aside. The Gradle daemon a launch started isn't part of the game and stays for up to three idle hours.
 
 ```bash
 marionette stop
+```
+
+```json
+{
+  "ok": true,
+  "result": {"gameDir": "/path/to/run/client", "stopped": true, "forced": false, "seconds": 0.728}
+}
 ```
 
 ### `keep`
@@ -261,6 +524,49 @@ Returns: Screen, world, player, what the crosshair is on, tick counters, fps and
 marionette state
 ```
 
+```json
+{
+  "ok": true,
+  "result": {
+    "screen": "net.minecraft.client.gui.inventory.GuiChest",
+    "display": {"width": 854, "height": 480, "scale": 2},
+    "fps": 118,
+    "clientTicks": 131,
+    "frozen": false,
+    "inputLocked": true,
+    "eventCursor": 10,
+    "singleplayer": true,
+    "hudHidden": false,
+    "uptimeMs": 15362,
+    "wallClock": "2026-12-28T22:59:56Z",
+    "world": {"dimension": 0, "time": 135, "remote": true, "serverTime": 136},
+    "player": {
+      "name": "Developer",
+      "x": 960.5,
+      "y": 5.62,
+      "z": -604.5,
+      "feetY": 4.0,
+      "yaw": -90.0,
+      "pitch": 24.687,
+      "health": 20.0,
+      "hotbarSlot": 0,
+      "held": {"id": "minecraft:chest", "meta": 0, "count": 1, "name": "Chest"},
+      "gameMode": "creative",
+      "target": {
+        "type": "block",
+        "x": 963,
+        "y": 4,
+        "z": -605,
+        "side": 4,
+        "block": "minecraft:chest",
+        "meta": 2,
+        "tile": "net.minecraft.tileentity.TileEntityChest"
+      }
+    }
+  }
+}
+```
+
 ### `threads`
 
 Show what the game's threads are doing. Still answers when the game is hung.
@@ -314,23 +620,68 @@ Also works on a dedicated server.
 | Argument | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `--player` | string | no |  | Player name. Default is you, or the only player on a server. |
+| `--inventory` | boolean | no | `false` | Add armor and main, every occupied slot as the server has it. |
 
-Returns: name, dimension, x, y (the feet), z, yaw, pitch, gameMode, health, food, dead, onGround, flying, sneaking, hotbarSlot, held, cursor (the stack on the mouse), container (class, window and slots of what the server has open for them, null for only their inventory) and riding.
+Returns: name, dimension, x, y (the feet), z, yaw, pitch, gameMode, health, food, dead, onGround, flying, sneaking, hotbarSlot, held, cursor (the stack on the mouse), container (class, window and slots of what the server has open for them, null for only their inventory) and riding. With inventory also armor and main, each slot's index and item.
 
 ```bash
+marionette player --inventory
 marionette @server player --player Developer
+```
+
+```json
+{
+  "ok": true,
+  "result": {
+    "name": "Developer",
+    "dimension": 0,
+    "x": 960.5,
+    "y": 4.0,
+    "z": -604.5,
+    "yaw": -90.0,
+    "pitch": 24.687,
+    "gameMode": "creative",
+    "health": 20.0,
+    "food": 20,
+    "dead": false,
+    "onGround": true,
+    "flying": false,
+    "sneaking": false,
+    "hotbarSlot": 0,
+    "held": {"id": "minecraft:chest", "meta": 0, "count": 1},
+    "cursor": null,
+    "container": {"class": "net.minecraft.inventory.ContainerChest", "window": 1, "slots": 63},
+    "riding": null
+  }
+}
 ```
 
 ### `inventory`
 
-The player's inventory, without needing a screen open.
+The player's inventory as the client has it, without needing a screen open. For what the server has, use player --inventory.
 
 MCP tool: `inventory`
 
-Returns: hotbar slot, armor, and every occupied inventory slot.
+Returns: hotbarSlot, held (the item in the hand), cursor (the stack on the mouse), armor and main, the last two with the index and item of every occupied slot.
 
 ```bash
 marionette inventory
+```
+
+```json
+{
+  "ok": true,
+  "result": {
+    "hotbarSlot": 0,
+    "held": {"id": "minecraft:chest", "meta": 0, "count": 1, "name": "Chest"},
+    "cursor": null,
+    "armor": [],
+    "main": [
+      {"index": 0, "item": {"id": "minecraft:chest", "meta": 0, "count": 1, "name": "Chest"}},
+      {"index": 9, "item": {"id": "minecraft:diamond", "meta": 0, "count": 1, "name": "Diamond"}}
+    ]
+  }
+}
 ```
 
 ### `ui`
@@ -343,10 +694,49 @@ MCP tool: `ui`
 | --- | --- | --- | --- | --- |
 | `--empty-slots` | boolean | no | `false` | Include empty container slots. |
 
-Returns: Screen class and size. Buttons and fields with GUI coordinates, slots with their contents, ModularUI widgets as well. Scrolling lists (GuiSlot, like languages, worlds and servers) with size, selection, scroll and where each visible row is.
+Returns: Screen class and size. Buttons and fields with GUI coordinates, slots with their contents, cursor (the stack on the mouse), ModularUI widgets as well. Scrolling lists (GuiSlot, like languages, worlds and servers) with size, selection, scroll and where each visible row is.
 
 ```bash
 marionette ui
+```
+
+```json
+{
+  "ok": true,
+  "result": {
+    "screen": "net.minecraft.client.gui.inventory.GuiChest",
+    "width": 427,
+    "height": 240,
+    "buttons": [],
+    "textFields": [],
+    "container": {
+      "class": "net.minecraft.inventory.ContainerChest",
+      "guiLeft": 125,
+      "guiTop": 36,
+      "xSize": 176,
+      "ySize": 168,
+      "cursor": null,
+      "hoveredSlot": 0,
+      "slotCount": 63,
+      "slots": [
+        {
+          "slot": 0,
+          "x": 141,
+          "y": 62,
+          "inventory": "InventoryBasic",
+          "item": {"id": "minecraft:diamond", "meta": 0, "count": 4, "name": "Diamond"}
+        },
+        {
+          "slot": 27,
+          "x": 141,
+          "y": 129,
+          "inventory": "InventoryPlayer",
+          "item": {"id": "minecraft:diamond", "meta": 0, "count": 1, "name": "Diamond"}
+        }
+      ]
+    }
+  }
+}
 ```
 
 ### `tooltip`
@@ -372,6 +762,26 @@ Returns: Lines with formatting codes, the same lines as plain text, and the hove
 marionette tooltip --slot 9
 ```
 
+```json
+{
+  "ok": true,
+  "result": {
+    "x": 141,
+    "y": 62,
+    "frames": 1,
+    "hoveredSlot": 0,
+    "slot": 0,
+    "landed": true,
+    "item": {"id": "minecraft:diamond", "meta": 0, "count": 5, "name": "Diamond"},
+    "lines": ["§fDiamond 264§h"],
+    "plain": ["Diamond 264"],
+    "source": "nei",
+    "mouseX": 141,
+    "mouseY": 62
+  }
+}
+```
+
 ### `events`
 
 Read the event log from a cursor. Screen changes, chat, world changes, input, and trouble: a death, disconnect, crash or error screen opening, or a singleplayer join stuck for a minute.
@@ -388,6 +798,61 @@ Returns: events, next (pass as since to continue) and dropped (true when the rin
 
 ```bash
 marionette events --since 42
+```
+
+```json
+{
+  "ok": true,
+  "result": {
+    "events": [
+      {
+        "seq": 11,
+        "timeMs": 1798498798208,
+        "type": "click",
+        "data": {
+          "x": 141,
+          "y": 62,
+          "button": 0,
+          "shift": false,
+          "screenBefore": "net.minecraft.client.gui.inventory.GuiChest",
+          "screenAfter": "net.minecraft.client.gui.inventory.GuiChest",
+          "slot": 0,
+          "slotBefore": {"id": "minecraft:diamond", "meta": 0, "count": 5, "name": "Diamond"},
+          "slotAfter": null,
+          "cursorBefore": null,
+          "cursorAfter": {"id": "minecraft:diamond", "meta": 0, "count": 5, "name": "Diamond"},
+          "changed": [{"slot": 0, "item": null}]
+        }
+      },
+      {
+        "seq": 12,
+        "timeMs": 1798498799392,
+        "type": "click",
+        "data": {
+          "x": 141,
+          "y": 129,
+          "button": 1,
+          "shift": false,
+          "screenBefore": "net.minecraft.client.gui.inventory.GuiChest",
+          "screenAfter": "net.minecraft.client.gui.inventory.GuiChest",
+          "slot": 27,
+          "slotBefore": null,
+          "slotAfter": {"id": "minecraft:diamond", "meta": 0, "count": 1, "name": "Diamond"},
+          "cursorBefore": {"id": "minecraft:diamond", "meta": 0, "count": 5, "name": "Diamond"},
+          "cursorAfter": {"id": "minecraft:diamond", "meta": 0, "count": 4, "name": "Diamond"},
+          "changed": [
+            {
+              "slot": 27,
+              "item": {"id": "minecraft:diamond", "meta": 0, "count": 1, "name": "Diamond"}
+            }
+          ]
+        }
+      }
+    ],
+    "next": 17,
+    "dropped": false
+  }
+}
 ```
 
 ### `logs`
@@ -408,13 +873,42 @@ Also works on a dedicated server.
 | `--problems` | boolean | no | `false` | Instead of lines, list the errors, fatals and stack traces, repeats folded together. |
 | `--warnings` | boolean | no | `false` | With problems, count WARN lines too. |
 | `--cursor` | integer | no |  | With problems, only look at what was logged after this cursor, as returned by an earlier call or by launch. |
+| `--since-launch` | boolean | no | `false` | With problems, leave out what was logged while the game launch started was loading, when even a healthy one logs a few errors. Errors from joining a world still show. |
 | `--baseline` | string | no |  | With problems, leave out the ones listed in this file, as save-baseline wrote it. For the errors a pack always logs while loading. |
 | `--save-baseline` | string | no |  | With problems, write every problem found (and any baseline's) to this file, to pass as baseline next time. |
 
-Returns: path, lines, total line count and the charset it was decoded with. When the game is gone the CLI reads the files itself and marks the reply offline:true. With problems: distinct, occurrences, problems (level, logger, thread, message, count, line, stack) and cursor, to pass back next time so only new ones show.
+Give at most one of `cursor`, `since-launch`.
+
+Returns: path, lines, total line count and the charset it was decoded with. When the game is gone the CLI reads the files itself and marks the reply offline:true. With problems: distinct, occurrences, problems (level, logger, thread, message, count, line, stack) and cursor, to pass back next time so only new ones show. since-launch adds a note when launch didn't start this game, and then lists everything.
 
 ```bash
+marionette logs --problems --since-launch
 marionette logs --source crash
+```
+
+```json
+{
+  "ok": true,
+  "result": {
+    "source": "fml",
+    "path": "/path/to/run/client/logs/fml-client-latest.log",
+    "fromLine": 1339,
+    "linesRead": 241,
+    "distinct": 1,
+    "occurrences": 1,
+    "problems": [
+      {
+        "level": "ERROR",
+        "logger": "NotEnoughItems/",
+        "thread": "Client thread",
+        "message": "Failed to load 'untranslator.cfg' file nei:untranslator.cfg",
+        "count": 1,
+        "line": 1562
+      }
+    ],
+    "cursor": 227101
+  }
+}
 ```
 
 ### `wait-for`
@@ -471,6 +965,10 @@ marionette wait-for --peek mMetaTileEntity.mMaxProgresstime --equals 0 --x 10 --
 marionette wait-for --file run/client/report.log --matches "^Checked \d+" --timeout 600
 ```
 
+```json
+{"ok": true, "result": {"matched": true, "waitedMs": 207, "screen": null}}
+```
+
 ### `screenshot`
 
 Save a screenshot of the finished frame through the game's own path.
@@ -489,11 +987,28 @@ MCP tool: `screenshot`
 | `--ignore` | string | no |  | With diff, regions to leave out, x0,y0,x1,y1 each, separated by ;. For clouds, the held item's bob or the HUD, which move between two shots of the same scene. |
 | `--diff-region` | string | no |  | With diff, only compare inside this region, x0,y0,x1,y1. |
 | `--hover` | string | no |  | Hold the mouse at this GUI point, x,y, for a few frames first and during the shot. Works on any open screen, for chat hovers and button tooltips that tooltip can't reach. |
+| `--no-hover` | boolean | no | `false` | Take the mouse off everything first, to the screen's top left corner. A click leaves it where it clicked, and that slot's tooltip then covers the stack count. |
 
-Returns: path, width, height, bytes and the open screen, with a warning when there is one. With count or a colour: region, total, matched, fraction and the mean colour of the region. With diff: same, different, fraction, maxDelta, meanDelta, the box around what changed, and image, a copy with the changed pixels in magenta.
+Give at most one of `hover`, `no-hover`.
+
+Returns: path, width, height, bytes and the open screen, with a warning when there is one, and hoveredSlot when the mouse is on a stack. With count or a colour: region, total, matched, fraction and the mean colour of the region. With diff: same, different, fraction, maxDelta, meanDelta, the box around what changed, and image, a copy with the changed pixels in magenta.
 
 ```bash
 marionette screenshot --name after-click
+```
+
+```json
+{
+  "ok": true,
+  "result": {
+    "path": "/path/to/run/client/screenshots/chest.png",
+    "width": 854,
+    "height": 480,
+    "bytes": 104179,
+    "screen": "net.minecraft.client.gui.inventory.GuiChest",
+    "warning": "net.minecraft.client.gui.inventory.GuiChest was open, so it's in the shot"
+  }
+}
 ```
 
 ### `video`
@@ -526,7 +1041,7 @@ marionette video --seconds 10 --name portal
 
 ### `click-slot`
 
-Click a container slot with a real mouse event, through the normal GUI and NEI handling.
+Click a container slot with a real mouse event, through the normal GUI and NEI handling. The mouse stays on the slot afterwards.
 
 MCP tool: `click_slot`
 
@@ -539,10 +1054,32 @@ MCP tool: `click_slot`
 | `--settle-ticks` | integer | no | `5` | Client ticks to wait for the server's answer afterwards. |
 | `--sync` | boolean | no | `false` | Then wait as the sync command does, until the server has handled it and its answers are in. Adds sync to the reply, the screen open by then, and problem when an exception was logged in this game meanwhile. |
 
-Returns: The slot and held item before and after, plus every slot that changed.
+Returns: slotBefore and slotAfter, cursorBefore and cursorAfter (the stack on the mouse), and changed, every slot that changed.
 
 ```bash
 marionette click-slot --slot 36 --button right
+```
+
+```json
+{
+  "ok": true,
+  "result": {
+    "x": 141,
+    "y": 129,
+    "button": 1,
+    "shift": false,
+    "screenBefore": "net.minecraft.client.gui.inventory.GuiChest",
+    "screenAfter": "net.minecraft.client.gui.inventory.GuiChest",
+    "slot": 27,
+    "slotBefore": null,
+    "slotAfter": {"id": "minecraft:diamond", "meta": 0, "count": 1, "name": "Diamond"},
+    "cursorBefore": {"id": "minecraft:diamond", "meta": 0, "count": 5, "name": "Diamond"},
+    "cursorAfter": {"id": "minecraft:diamond", "meta": 0, "count": 4, "name": "Diamond"},
+    "changed": [{"slot": 27, "item": {"id": "minecraft:diamond", "meta": 0, "count": 1, "name": "Diamond"}}],
+    "screen": "net.minecraft.client.gui.inventory.GuiChest",
+    "sync": {"synced": true, "serverTicks": 1, "ms": 200}
+  }
+}
 ```
 
 ### `click-at`
@@ -669,6 +1206,10 @@ Returns: closed, the screen it closed (null when none was open), and screen, wha
 marionette close
 ```
 
+```json
+{"ok": true, "result": {"closed": "net.minecraft.client.gui.inventory.GuiChest", "screen": null}}
+```
+
 ### `type`
 
 Type text with real keyboard events, into whatever has focus.
@@ -757,6 +1298,10 @@ Returns: synced, serverTicks and ms. Doesn't wait for work the server put off fo
 marionette sync
 ```
 
+```json
+{"ok": true, "result": {"synced": true, "serverTicks": 1, "ms": 174}}
+```
+
 ### `window-click`
 
 Send the server a vanilla slot click written by hand, the way a modified client would, to prove what a container accepts. It skips the open screen and its checks, and no screen has to be open. For a click like a real player's use click-slot.
@@ -823,6 +1368,37 @@ Returns: What the crosshair was on before and after and the screen afterwards, m
 ```bash
 marionette use
 marionette use --x 10 --y 4 --z 10 --side up --move --expect-screen GuiContainer
+```
+
+```json
+{
+  "ok": true,
+  "result": {
+    "targetBefore": {
+      "type": "block",
+      "x": 963,
+      "y": 4,
+      "z": -605,
+      "side": 4,
+      "block": "minecraft:chest",
+      "meta": 2,
+      "tile": "net.minecraft.tileentity.TileEntityChest"
+    },
+    "targetAfter": {
+      "type": "block",
+      "x": 963,
+      "y": 4,
+      "z": -605,
+      "side": 4,
+      "block": "minecraft:chest",
+      "meta": 2,
+      "tile": "net.minecraft.tileentity.TileEntityChest"
+    },
+    "screen": "net.minecraft.client.gui.inventory.GuiChest",
+    "settledMs": 175,
+    "sync": {"synced": true, "serverTicks": 1, "ms": 158}
+  }
+}
 ```
 
 ### `attack`
@@ -1070,6 +1646,10 @@ Returns: result and output, the lines it printed. A warning when op or deop woul
 marionette command --text "/setblock 10 4 10 minecraft:stone"
 ```
 
+```json
+{"ok": true, "result": {"result": 1, "output": ["Set the time to 1000"]}}
+```
+
 ### `op`
 
 Op or deop a player with the UUID they really join with, which on an offline server is not the one vanilla op looks up.
@@ -1228,7 +1808,7 @@ Also works on a dedicated server.
 | --- | --- | --- | --- | --- |
 | `--x` | integer | no |  | Block x inside the chunk to hold, with z. Default is where the player stands. |
 | `--z` | integer | no |  | Block z, with x. |
-| `--dim` | integer | no |  | Dimension. Default is the player's, or the overworld on a server. |
+| `--dim` | integer | no |  | Dimension. Default is the player's, or the overworld for a command sent straight to a server. |
 | `--radius` | integer | no | `0` | Also hold this many chunks out on every side. |
 | `--release` | boolean | no | `false` | Let the chunks go instead. Without x and z, everything Marionette holds, in every dimension. |
 | `--list` | boolean | no | `false` | Only list what Marionette holds. |
@@ -1253,7 +1833,7 @@ Also works on a dedicated server.
 | --- | --- | --- | --- | --- |
 | `--x` | integer | no |  | Block x inside the chunk, with z. Default is where the player stands. |
 | `--z` | integer | no |  | Block z, with x. |
-| `--dim` | integer | no |  | Dimension. Default is the player's, or the overworld on a server. |
+| `--dim` | integer | no |  | Dimension. Default is the player's, or the overworld for a command sent straight to a server. |
 | `--unload` | boolean | no | `false` | Save and unload it the way the game does, then wait to see whether something loads it again. Refused with chunk_in_use while a player has it in view or a ticket holds it. |
 | `--settle-ticks` | integer | no | `20` | With unload, how long to watch for it coming back. |
 | `--timeout` | number | no | `45` | With unload, give up after this many seconds. A pack with Hodgepodge holds on to a chunk for 30 seconds after generating it, one that was saved before goes at once. |
@@ -1282,7 +1862,7 @@ Also works on a dedicated server.
 | `--x` | integer | no |  | Block x. Default is what the crosshair is on. |
 | `--y` | integer | no |  | Block y. |
 | `--z` | integer | no |  | Block z. |
-| `--dim` | integer | no |  | Dimension. Default is the player's. |
+| `--dim` | integer | no |  | Dimension. Default is the player's, or the overworld for a command sent straight to a server. |
 | `--nbt` | boolean | no | `true` | Include tile entity NBT. |
 | `--load` | boolean | no | `true` | Load the chunk if it isn't. With false, an unloaded one fails with not_loaded. |
 
@@ -1290,6 +1870,29 @@ Returns: block, meta, tile class, nbt, a gt summary when it's a GT machine and p
 
 ```bash
 marionette block --x 10 --y 4 --z 10
+```
+
+```json
+{
+  "ok": true,
+  "result": {
+    "x": 963,
+    "y": 4,
+    "z": -605,
+    "dim": 0,
+    "block": "minecraft:chest",
+    "meta": 2,
+    "tile": "net.minecraft.tileentity.TileEntityChest",
+    "nbt": {"Items": [], "id": "Chest", "x": 963, "y": 4, "z": -605},
+    "client": {
+      "block": "minecraft:chest",
+      "meta": 2,
+      "tile": "net.minecraft.tileentity.TileEntityChest",
+      "nbt": {"Items": [], "id": "Chest", "x": 963, "y": 4, "z": -605}
+    },
+    "sync": {"same": true, "differing": [], "onlyServer": [], "onlyClient": []}
+  }
+}
 ```
 
 ### `scan`
@@ -1305,7 +1908,7 @@ Also works on a dedicated server.
 | `--x` | integer | no |  | Centre x. Default is the player. |
 | `--y` | integer | no |  | Centre y. |
 | `--z` | integer | no |  | Centre z. |
-| `--dim` | integer | no |  | Dimension. Default is the player's. |
+| `--dim` | integer | no |  | Dimension. Default is the player's, or the overworld for a command sent straight to a server. |
 | `--radius` | integer | no | `8` | Half the side of the cube. |
 | `--limit` | integer | no | `60` | Most block types and most tile entities to list. |
 
@@ -1313,6 +1916,25 @@ Returns: counts by block@meta, tiles with positions, and how many columns were i
 
 ```bash
 marionette scan --radius 16
+```
+
+```json
+{
+  "ok": true,
+  "result": {
+    "dim": 0,
+    "distinct": 4,
+    "counts": {
+      "minecraft:dirt@0": 162,
+      "minecraft:grass@0": 81,
+      "minecraft:stone@0": 4,
+      "minecraft:chest@2": 1
+    },
+    "tileCount": 1,
+    "tiles": [{"x": 963, "y": 4, "z": -605, "tile": "net.minecraft.tileentity.TileEntityChest"}],
+    "unloadedColumns": 0
+  }
+}
 ```
 
 ### `peek`
@@ -1334,13 +1956,17 @@ Also works on a dedicated server.
 | `--x` | integer | no |  | Block x. Default is what the crosshair is on. |
 | `--y` | integer | no |  | Block y. |
 | `--z` | integer | no |  | Block z. |
-| `--dim` | integer | no |  | Dimension. Default is the player's. |
+| `--dim` | integer | no |  | Dimension. Default is the player's, or the overworld for a command sent straight to a server. |
 | `--player` | string | no |  | With root player on the server, which one. Default is you, or the only player on a server. |
 
 Returns: value and its class. In the pack vanilla members have SRG names like field_71439_g, mod members keep theirs.
 
 ```bash
 marionette peek --path mMetaTileEntity.mEfficiency
+```
+
+```json
+{"ok": true, "result": {"path": "getSizeInventory()", "class": "java.lang.Integer", "value": 27}}
 ```
 
 ### `poke`
@@ -1364,7 +1990,7 @@ Also works on a dedicated server.
 | `--x` | integer | no |  | Block x. Default is what the crosshair is on. |
 | `--y` | integer | no |  | Block y. |
 | `--z` | integer | no |  | Block z. |
-| `--dim` | integer | no |  | Dimension. Default is the player's. |
+| `--dim` | integer | no |  | Dimension. Default is the player's, or the overworld for a command sent straight to a server. |
 | `--player` | string | no |  | With root player on the server, which one. Default is you, or the only player on a server. |
 
 Give exactly one of `path`, `undo`, `list`.
@@ -1394,13 +2020,17 @@ Also works on a dedicated server.
 | `--block` | string | no | `minecraft:air` | Block as modid:name or modid:name@meta. air clears. |
 | `--replace` | string | no |  | Only replace blocks whose id@meta matches this regex. |
 | `--hollow` | boolean | no | `false` | Only the outer shell gets the block, the inside becomes air. |
-| `--dim` | integer | no |  | Dimension. Default is the player's. |
+| `--dim` | integer | no |  | Dimension. Default is the player's, or the overworld for a command sent straight to a server. |
 | `--update` | boolean | no | `false` | Then tell the blocks placed and their neighbours, as placing by hand does, so torches drop and redstone reacts. |
 
 Returns: dim, block, meta, volume and changed. Neighbours aren't updated without update, so a torch stays up with its wall gone.
 
 ```bash
 marionette fill --x 0 --y 4 --z 0 --x2 15 --y2 20 --z2 15
+```
+
+```json
+{"ok": true, "result": {"dim": 0, "block": "minecraft:stone", "meta": 0, "volume": 4, "changed": 4}}
 ```
 
 ### `entities`
@@ -1416,7 +2046,7 @@ Also works on a dedicated server.
 | `--x` | integer | no |  | Centre x. Default is the player. |
 | `--y` | integer | no |  | Centre y. |
 | `--z` | integer | no |  | Centre z. |
-| `--dim` | integer | no |  | Dimension. Default is the player's. |
+| `--dim` | integer | no |  | Dimension. Default is the player's, or the overworld for a command sent straight to a server. |
 | `--radius` | number | no | `16` | Half the side of the cube. |
 | `--class` | string | no |  | Only entities whose class or registered name matches this regex. |
 | `--nbt` | boolean | no | `false` | Include each entity's NBT. |
@@ -1427,6 +2057,29 @@ Returns: count, byClass and entities with id, class, type, name, position, healt
 
 ```bash
 marionette entities --class EntityItem --kill
+```
+
+```json
+{
+  "ok": true,
+  "result": {
+    "dim": 0,
+    "count": 1,
+    "byClass": {"net.minecraft.entity.player.EntityPlayerMP": 1},
+    "entities": [
+      {
+        "id": 1,
+        "class": "net.minecraft.entity.player.EntityPlayerMP",
+        "name": "Developer",
+        "x": 960.5,
+        "y": 4.0,
+        "z": -604.5,
+        "health": 20.0,
+        "maxHealth": 20.0
+      }
+    ]
+  }
+}
 ```
 
 ### `tp`
@@ -1451,6 +2104,23 @@ Returns: player, from, dim, x, y, z, yaw and pitch. In a client it answers once 
 
 ```bash
 marionette tp --dim -1
+```
+
+```json
+{
+  "ok": true,
+  "result": {
+    "player": "Developer",
+    "from": 0,
+    "dim": 0,
+    "x": 963.0,
+    "y": 4.0,
+    "z": -605.0,
+    "yaw": -90.0,
+    "pitch": 24.687,
+    "clientDim": 0
+  }
+}
 ```
 
 ### `give`
@@ -1478,6 +2148,19 @@ Returns: player, item, and slot and replaced when a slot was named, otherwise ad
 marionette give --item gregtech:gt.metaitem.01@32600 --hotbar 0
 ```
 
+```json
+{
+  "ok": true,
+  "result": {
+    "player": "Developer",
+    "slot": 0,
+    "item": {"id": "minecraft:chest", "meta": 0, "count": 1},
+    "held": true,
+    "clientKnows": true
+  }
+}
+```
+
 ### `use-item`
 
 Right-click a block face with an item as a fake player on the server. Places multiparts like ProjectRed wires and gates, and anything else with its own placement logic, with no player in the world.
@@ -1496,7 +2179,7 @@ Also works on a dedicated server.
 | `--yaw` | number | no | `0` | Player yaw in degrees, for placement that follows the player's facing. 0 faces south. |
 | `--pitch` | number | no | `0` | Player pitch in degrees. |
 | `--sneak` | boolean | no | `false` | Sneak, so the clicked block isn't activated first. |
-| `--dim` | integer | no |  | Dimension. Default is the overworld. |
+| `--dim` | integer | no |  | Dimension. Default is the player's, or the overworld for a command sent straight to a server. |
 
 Returns: used, consumed, the clicked block and placedAt, the block next to the clicked face, with block, meta and tile class.
 
@@ -1520,7 +2203,7 @@ Also works on a dedicated server.
 | `--x2` | integer | no |  | Opposite corner x, to list every powered block in a box. |
 | `--y2` | integer | no |  | Opposite corner y. |
 | `--z2` | integer | no |  | Opposite corner z. |
-| `--dim` | integer | no |  | Dimension. Default is the overworld. |
+| `--dim` | integer | no |  | Dimension. Default is the player's, or the overworld for a command sent straight to a server. |
 
 Returns: For a block: powered, power (strongest input), strongPower, inputs per side with the block it comes from, and outputs per side. For a box: powered blocks with their power.
 
@@ -1541,17 +2224,30 @@ Also works on a dedicated server.
 | `--x` | integer | yes |  | Block x. |
 | `--y` | integer | yes |  | Block y. |
 | `--z` | integer | yes |  | Block z. |
-| `--dim` | integer | no |  | Dimension. Default is the overworld. |
+| `--dim` | integer | no |  | Dimension. Default is the player's, or the overworld for a command sent straight to a server. |
 | `--from` | integer | no |  | First slot to list. |
 | `--to` | integer | no |  | Last slot to list. |
 | `--all` | boolean | no | `false` | Include empty slots. |
 | `--load` | boolean | no | `true` | Load the chunk if it isn't. With false, an unloaded one fails with not_loaded. |
 | `--side` | down \| up \| north \| south \| west \| east | no |  | Also list the slots open from this side. |
 
-Returns: tile, size, stackLimit, filled, and slots with their item, count and NBT. sideSlots with --side.
+Returns: tile, size, stackLimit, filled, and slots, each with slot and item (id, meta, count and nbt). sideSlots with --side.
 
 ```bash
 marionette inv --x 28 --y 92 --z 9 --dim 180
+```
+
+```json
+{
+  "ok": true,
+  "result": {
+    "tile": "net.minecraft.tileentity.TileEntityChest",
+    "size": 27,
+    "stackLimit": 64,
+    "filled": 1,
+    "slots": [{"slot": 0, "item": {"id": "minecraft:diamond", "meta": 0, "count": 4}}]
+  }
+}
 ```
 
 ### `inv-set`
@@ -1572,7 +2268,7 @@ Also works on a dedicated server.
 | `--count` | integer | no | `1` | Stack size. The inventory's own limit is not applied. |
 | `--nbt` | string | no |  | Tag as /give writes it, such as {heat:0}. A byte array is [B;1,2,3]. |
 | `--clear` | boolean | no |  | Empty the slot. |
-| `--dim` | integer | no |  | Dimension. Default is the overworld. |
+| `--dim` | integer | no |  | Dimension. Default is the player's, or the overworld for a command sent straight to a server. |
 
 Give exactly one of `item`, `clear`.
 
@@ -1580,6 +2276,13 @@ Returns: slot, before and after.
 
 ```bash
 marionette inv-set --x 28 --y 92 --z 9 --dim 180 --slot 0 --item gregtech:gt.540k_Space_Coolantcell --nbt {heat:0}
+```
+
+```json
+{
+  "ok": true,
+  "result": {"slot": 0, "before": null, "after": {"id": "minecraft:diamond", "meta": 0, "count": 5}}
+}
 ```
 
 ### `watch`
@@ -1599,7 +2302,7 @@ Also works on a dedicated server.
 | `--x` | integer | no |  | Block x for root tile or power. |
 | `--y` | integer | no |  | Block y. |
 | `--z` | integer | no |  | Block z. |
-| `--dim` | integer | no |  | Dimension. Default is the overworld. |
+| `--dim` | integer | no |  | Dimension. Default is the player's, or the overworld for a command sent straight to a server. |
 | `--name` | string | no |  | Name in the log and for --stop. Default w1, w2 and so on. Reusing a name replaces that watch. |
 | `--depth` | integer | no | `0` | How deep to expand an object value, as in peek. |
 | `--every` | integer | no | `1` | Only look every this many ticks. |
@@ -1655,7 +2358,7 @@ Also works on a dedicated server.
 | `--x2` | integer | no |  | The opposite corner's x. |
 | `--y2` | integer | no |  | The opposite corner's y. |
 | `--z2` | integer | no |  | The opposite corner's z. |
-| `--dim` | integer | no |  | Dimension. Default is the overworld. |
+| `--dim` | integer | no |  | Dimension. Default is the player's, or the overworld for a command sent straight to a server. |
 
 Returns: name, file, dim, from, to, volume, blocks (not air), tiles and bytes. Without a name: dir and snapshots.
 
@@ -1741,7 +2444,7 @@ Also works on a dedicated server.
 | `--x` | integer | yes |  | Block x. |
 | `--y` | integer | yes |  | Block y. |
 | `--z` | integer | yes |  | Block z. |
-| `--dim` | integer | no |  | Dimension. Default is the overworld. |
+| `--dim` | integer | no |  | Dimension. Default is the player's, or the overworld for a command sent straight to a server. |
 
 Returns: cancelled and data, the table a Lua script would get.
 
@@ -1762,7 +2465,7 @@ Also works on a dedicated server.
 | `--x` | integer | yes |  | Block x. |
 | `--y` | integer | yes |  | Block y. |
 | `--z` | integer | yes |  | Block z. |
-| `--dim` | integer | no |  | Dimension. Default is the overworld. |
+| `--dim` | integer | no |  | Dimension. Default is the player's, or the overworld for a command sent straight to a server. |
 | `--side` | down \| up \| north \| south \| west \| east | no | `up` | Face the computer touches. |
 | `--method` | string | yes |  | Callback name. |
 | `--args` | string | no |  | What to pass it, a JSON list. Objects and lists in it become tables. |
@@ -1787,7 +2490,7 @@ Also works on a dedicated server.
 | `--x` | integer | yes |  | Block x of the computer case, or of an empty spot for one. |
 | `--y` | integer | yes |  | Block y. |
 | `--z` | integer | yes |  | Block z. |
-| `--dim` | integer | no |  | Dimension. Default is the overworld. |
+| `--dim` | integer | no |  | Dimension. Default is the player's, or the overworld for a command sent straight to a server. |
 | `--code` | string | no |  | The script itself. |
 | `--file` | string | no |  | The script, from this file. |
 | `--args` | string | no |  | What the script gets as ..., a JSON list. Objects and lists in it become tables. |
@@ -1818,7 +2521,7 @@ Also works on a dedicated server.
 | `--x` | integer | yes |  | Block x of the screen. |
 | `--y` | integer | yes |  | Block y. |
 | `--z` | integer | yes |  | Block z. |
-| `--dim` | integer | no |  | Dimension. Default is the overworld. |
+| `--dim` | integer | no |  | Dimension. Default is the player's, or the overworld for a command sent straight to a server. |
 | `--type` | string | no |  | Type this first, a key at a time. A new line is Enter. Needs a keyboard next to it. |
 | `--paste` | string | no |  | Paste this, all at once. For long text, which is a tick a letter typed. Not every program takes a paste. |
 | `--touch` | string | no |  | Touch it first, a column and a row from 1, such as "12,5". |
@@ -1845,7 +2548,7 @@ Also works on a dedicated server.
 | `--x` | integer | no |  | Block x. Default is what the crosshair is on. |
 | `--y` | integer | no |  | Block y. |
 | `--z` | integer | no |  | Block z. |
-| `--dim` | integer | no |  | Dimension. Default is the player's. |
+| `--dim` | integer | no |  | Dimension. Default is the player's, or the overworld for a command sent straight to a server. |
 | `--check` | boolean | no | `false` | Force a structure check first. |
 
 Returns: class, name, power and progress, scanner lines, and for a multiblock formed, structureErrors, checkRecipeResult, efficiency, maintenance and hatches with their contents. frozen when a server with nobody on has stopped ticking it, see chunk-load.
@@ -1867,7 +2570,7 @@ Also works on a dedicated server.
 | `--x` | integer | no |  | Block x. Default is what the crosshair is on. |
 | `--y` | integer | no |  | Block y. |
 | `--z` | integer | no |  | Block z. |
-| `--dim` | integer | no |  | Dimension. Default is the player's. |
+| `--dim` | integer | no |  | Dimension. Default is the player's, or the overworld for a command sent straight to a server. |
 | `--size` | integer | no | `1` | Stack size given to the projector, which sets tier or length on most machines. |
 
 Returns: formed and structureErrors after a forced check. Hatches are not placed, use gt-place for those.
@@ -1890,7 +2593,7 @@ Also works on a dedicated server.
 | `--x` | integer | yes |  | Block x. |
 | `--y` | integer | yes |  | Block y. |
 | `--z` | integer | yes |  | Block z. |
-| `--dim` | integer | no |  | Dimension. Default is the player's. |
+| `--dim` | integer | no |  | Dimension. Default is the player's, or the overworld for a command sent straight to a server. |
 | `--facing` | integer | no |  | Front facing, 0 down, 1 up, 2 north, 3 south, 4 west, 5 east. |
 
 Returns: placed, the block and the machine's class and name.
@@ -1912,7 +2615,7 @@ Also works on a dedicated server.
 | `--x` | integer | no |  | Block x. Default is what the crosshair is on. |
 | `--y` | integer | no |  | Block y. |
 | `--z` | integer | no |  | Block z. |
-| `--dim` | integer | no |  | Dimension. Default is the player's. |
+| `--dim` | integer | no |  | Dimension. Default is the player's, or the overworld for a command sent straight to a server. |
 | `--power` | boolean | no | `false` | Fill its energy buffer, or the energy hatches on a multiblock. |
 | `--item` | string | no |  | Item to put in, modid:name or modid:name@meta, as items prints it. |
 | `--count` | integer | no | `1` | How many of the item. |
@@ -1948,7 +2651,7 @@ Also works on a dedicated server.
 | `--x2` | integer | no |  | Opposite corner x, for a box. |
 | `--y2` | integer | no |  | Opposite corner y. |
 | `--z2` | integer | no |  | Opposite corner z. |
-| `--dim` | integer | no |  | Dimension. Default is the player's. |
+| `--dim` | integer | no |  | Dimension. Default is the player's, or the overworld for a command sent straight to a server. |
 
 Returns: material, small, placed, skipped, the block and meta at x, y, z, and natural, isSmall and stone as GT reads that ore back.
 
@@ -1971,7 +2674,7 @@ Also works on a dedicated server.
 | `--x` | integer | no |  | Block x of anything on the network. Default is what the crosshair is on. |
 | `--y` | integer | no |  | Block y. |
 | `--z` | integer | no |  | Block z. |
-| `--dim` | integer | no |  | Dimension. Default is the player's. |
+| `--dim` | integer | no |  | Dimension. Default is the player's, or the overworld for a command sent straight to a server. |
 | `--side` | down \| up \| north \| south \| west \| east | no |  | The part on this side of a cable, when it's on another network than the cable. |
 | `--filter` | string | no |  | Only list stored things and patterns whose id@meta matches this regex. |
 | `--limit` | integer | no | `20` | The most to list of each. |
@@ -2000,7 +2703,7 @@ Also works on a dedicated server.
 | `--x` | integer | no |  | Block x of anything on the network. Default is what the crosshair is on. |
 | `--y` | integer | no |  | Block y. |
 | `--z` | integer | no |  | Block z. |
-| `--dim` | integer | no |  | Dimension. Default is the player's. |
+| `--dim` | integer | no |  | Dimension. Default is the player's, or the overworld for a command sent straight to a server. |
 | `--side` | down \| up \| north \| south \| west \| east | no |  | The part on this side of a cable, when it's on another network than the cable. |
 | `--in` | string | no |  | What goes in, comma separated as modid:name@meta*count. With crafting the grid row by row, - for an empty slot. |
 | `--out` | string | no |  | What comes out, the same way. The main output first. |
@@ -2027,7 +2730,7 @@ Also works on a dedicated server.
 | `--x` | integer | no |  | Block x of anything on the network. Default is what the crosshair is on. |
 | `--y` | integer | no |  | Block y. |
 | `--z` | integer | no |  | Block z. |
-| `--dim` | integer | no |  | Dimension. Default is the player's. |
+| `--dim` | integer | no |  | Dimension. Default is the player's, or the overworld for a command sent straight to a server. |
 | `--side` | down \| up \| north \| south \| west \| east | no |  | The part on this side of a cable, when it's on another network than the cable. |
 | `--item` | string | yes |  | What to craft, modid:name@meta. Some pattern on the network has to make it. |
 | `--count` | integer | no | `1` | How many. |
@@ -2272,6 +2975,23 @@ Returns: count and mods with modid, name, version and jar.
 marionette mods --filter gregtech
 ```
 
+```json
+{
+  "ok": true,
+  "result": {
+    "count": 1,
+    "mods": [
+      {
+        "modid": "marionettenh",
+        "name": "MarionetteNH",
+        "version": "0a2e115",
+        "jar": "marionettenh-0a2e115-dev.jar"
+      }
+    ]
+  }
+}
+```
+
 ### `class-info`
 
 Show a class as it really is at runtime, mixins included, and which jar it came from. Replaces javap on pack jars.
@@ -2340,6 +3060,10 @@ Returns: value (what the script returned), printed, checks, samples (from time a
 ```bash
 marionette run --code 'world(0).loadedTileEntityList.size()'
 marionette run --file MachineCost --args 'dim=0 top=5'
+```
+
+```json
+{"ok": true, "result": {"value": 1, "ms": 0.04, "compileSeconds": 0.34}}
 ```
 
 ### `side-check`
@@ -2460,6 +3184,30 @@ Returns: frames with fps and percentile ms, server mspt and tps over the ticks m
 
 ```bash
 marionette perf --seconds 10
+```
+
+```json
+{
+  "ok": true,
+  "result": {
+    "seconds": 1.008,
+    "frames": {
+      "count": 121,
+      "perSecond": 119.997,
+      "avgMs": 8.326,
+      "p50Ms": 8.393,
+      "p95Ms": 9.43,
+      "p99Ms": 9.947,
+      "maxMs": 10.111
+    },
+    "server": {"ticksSampled": 20, "msptAvg": 0.556, "msptMax": 0.641, "tps": 20.0},
+    "gc": {"collections": 0, "ms": 0},
+    "mainThreadAllocMBPerSecond": 5.113,
+    "heap": {"usedMB": 406, "maxMB": 5461},
+    "entities": {"total": 1, "top": {"net.minecraft.client.entity.EntityClientPlayerMP": 1}},
+    "tileEntities": {"total": 1, "top": {"net.minecraft.tileentity.TileEntityChest": 1}}
+  }
+}
 ```
 
 ### `profile`

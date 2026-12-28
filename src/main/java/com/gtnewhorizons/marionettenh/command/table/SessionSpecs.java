@@ -164,36 +164,45 @@ public final class SessionSpecs {
             .arg(number("timeout", "Give up after this many seconds. The game is left running.").def(600L))
             .atMostOneOf("world", "server")
             .returns(
-                "ready, seconds and usualSeconds (how long it has taken here before), gameDir, log, logCursor (pass to"
-                    + " logs --problems --cursor to see only what goes wrong from now on) and the hello reply, whose"
-                    + " label is what the game put in its title bar."
-                    + " withMods with with-mod (jar, what it replaced, and the modids and versions loaded from it),"
-                    + " withoutMods when jars were set aside, installed with install, selfJar when this repo's full"
-                    + " pack got the release's own mod jar (-PfullPack.selfJar) rather than building the working"
-                    + " tree, redefinition with structural,"
-                    + " replayed (the java it ran), replayRecord (the record it started from) and newerBuilds (jars"
-                    + " swapped for newer builds), and instance and target for a second player or instance. On"
-                    + " failure, other_session when another session's game is there, else whether the process is"
-                    + " alive, its exit code, the end of its log, the newest crash report and usualSeconds. When"
-                    + " the shell call it runs in has a time limit (MARIONETTE_MAX_BLOCK_SECONDS, see help) it stops"
-                    + " waiting before that,"
-                    + " and fails with code still_waiting, next, the commands that finish what it had left, and"
-                    + " progress, the last lines of its log, while the game carries on loading"
-                    + ". Fails"
-                    + " with code crashed as soon as the game writes a crash report while loading, even if it stays"
-                    + " up on a crash screen, and with code trouble when it comes up on a death, crash or error"
-                    + " screen, or its --world join is stuck for a minute. alerts carries any trouble seen on the"
-                    + " way. Fails with code mods_in_use, before"
-                    + " touching anything, when --install, --without-mod, --with-mod or a Gradle full pack task would change the"
-                    + " jars in a mods/ folder another live game loads from, which --instance folders share with"
-                    + " their base. A Gradle dev run with no Marionette jar in mods/, and nothing in the project's"
-                    + " build or --gradle-args naming it, is refused with code no_marionette before Gradle starts:"
-                    + " pass --install. Fails with code fml_error as soon as FML stops before any mod's preInit"
-                    + " (duplicate mods, a missing dependency, wrong Minecraft version, a dependency cycle), with"
-                    + " fmlErrors saying which, since Marionette never starts there. A game that finishes loading"
-                    + " with no Marionette answering fails with code loaded_without_marionette ten seconds after FML"
-                    + " says it has loaded, with loadedLine. Either way that's well before the timeout, and launch"
-                    + " closes the game it started (closedGame) since nothing can drive it.")
+                "ready, seconds and usualSeconds (how long it has taken here before), inWorldSeconds with --world (also"
+                    + " counted from the start of launch, not on top of seconds), gameDir, log, logCursor (where"
+                    + " loading ended in the log, which logs --problems --since-launch starts from) and hello, the"
+                    + " hello reply, whose label is what the game put in its title bar. safe with --world. installed"
+                    + " with install, withMods with with-mod (jar, what it replaced, and the modids and versions loaded"
+                    + " from it), withoutMods when jars were set aside, selfJar when this repo's full pack got the"
+                    + " release's own mod jar (-PfullPack.selfJar) rather than building the working tree, redefinition"
+                    + " with structural, and instance and target for a second player or instance. With replay: replayed"
+                    + " (the java it ran), replayRecord (the record it started from) and newerBuilds (jars swapped for"
+                    + " newer builds). alerts carries any trouble seen on the way. A failure also says whether the"
+                    + " process is alive, its exit code, the end of its log and the newest crash report.")
+            .fails(
+                "still_waiting",
+                "The shell call it runs in is nearly out of time (MARIONETTE_MAX_BLOCK_SECONDS, see help). The game"
+                    + " carries on loading, next has the commands that finish what was left and progress the last lines"
+                    + " of its log.")
+            .fails(
+                "no_marionette",
+                "A Gradle dev run with no Marionette jar in mods/ and nothing in the project's build or --gradle-args"
+                    + " naming it. Refused before Gradle starts, pass --install.")
+            .fails("other_session", "Another session's game is in that folder.")
+            .fails(
+                "mods_in_use",
+                "--install, --without-mod, --with-mod or a Gradle full pack task would change the jars in a mods/"
+                    + " folder another live game loads from, which --instance folders share with their base. Refused"
+                    + " before touching anything.")
+            .fails("crashed", "The game wrote a crash report while loading, even if it stays up on a crash screen.")
+            .fails(
+                "trouble",
+                "It came up on a death, crash or error screen, or its --world join is stuck for a minute.")
+            .fails(
+                "fml_error",
+                "FML stopped before any mod's preInit: duplicate mods, a missing dependency, wrong Minecraft version, a"
+                    + " dependency cycle. fmlErrors says which. launch closes the game (closedGame), nothing can drive"
+                    + " it.")
+            .fails(
+                "loaded_without_marionette",
+                "FML said it had loaded and nothing answered for ten seconds. loadedLine is that line, and launch"
+                    + " closes the game.")
             .cliOnly()
             .example("marionette launch --task runFullPackClient --world mytest --restart")
             .build(),
@@ -202,7 +211,9 @@ public final class SessionSpecs {
             CommandTable.SESSION,
             "Quit the game and wait until it has gone. Kills it if it won't quit or answer. A game a launch is still starting is waited for, then stopped.")
             .arg(number("timeout", "Seconds to wait before killing it.").def(30L))
-            .returns("stopped, forced and seconds, and restoredMods when launch --without-mod had set jars aside.")
+            .returns(
+                "stopped, forced and seconds, and restoredMods when launch --without-mod had set jars aside. The Gradle"
+                    + " daemon a launch started isn't part of the game and stays for up to three idle hours.")
             .cliOnly()
             .example("marionette stop")
             .build(),

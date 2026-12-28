@@ -6,6 +6,7 @@ import java.io.InputStreamReader;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -45,6 +46,7 @@ public final class Main {
     }
 
     int run(List<String> args) throws Exception {
+        if (!args.isEmpty() && asksForHelp(args.get(0))) return help(Collections.emptyList());
         while (!args.isEmpty() && (args.get(0)
             .startsWith("--") || Targets.isTarget(args.get(0)))) {
             if (Targets.isTarget(args.get(0))) {
@@ -136,6 +138,10 @@ public final class Main {
         return 2;
     }
 
+    private static boolean asksForHelp(String token) {
+        return "--help".equals(token) || "-h".equals(token);
+    }
+
     private int help(List<String> args) {
         if (args.isEmpty()) {
             out.print(Docs.helpIndex());
@@ -184,6 +190,8 @@ public final class Main {
     private int runOne(String command, List<String> tokens) throws InterruptedException {
         CommandSpec spec = CommandTable.get(command);
         if (spec == null) return printFailure("unknown_command", unknownCommand(command));
+        // Only straight after the command, further on it could be some argument's value
+        if (!tokens.isEmpty() && asksForHelp(tokens.get(0))) return help(Collections.singletonList(command));
         Map<String, Object> args;
         List<String> paths;
         try {

@@ -29,6 +29,19 @@ class MainTest {
     }
 
     @Test
+    void helpAsAFlagIsTheSameAsTheHelpCommand() throws Exception {
+        assertEquals(printed("help"), printed("--help"));
+        assertEquals(printed("help", "wait-for"), printed("wait-for", "--help"));
+        assertEquals(printed("help", "wait-for"), printed("wait-for", "-h"));
+    }
+
+    private static String printed(String... args) throws Exception {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        assertEquals(0, new Main(new PrintStream(bytes, true, "UTF-8")).run(new ArrayList<>(Arrays.asList(args))));
+        return new String(bytes.toByteArray(), StandardCharsets.UTF_8);
+    }
+
+    @Test
     void badGlobalSecondsAreAJsonFailureNotAStackTrace() throws Exception {
         for (String flag : new String[] { "--timeout", "--stall" }) {
             ByteArrayOutputStream bytes = new ByteArrayOutputStream();

@@ -4,6 +4,7 @@ import java.io.File;
 import java.util.Map;
 import java.util.regex.Pattern;
 
+import net.minecraft.inventory.Slot;
 import net.minecraft.util.ScreenShotHelper;
 
 import com.gtnewhorizons.marionettenh.client.ClientRuntime;
@@ -54,7 +55,8 @@ final class RenderCommands extends ClientCommands {
             if (!against.isFile()) throw new CommandException("not_found", "no earlier screenshot at " + against);
         }
         final File againstFile = against;
-        final int[] hover = hoverPoint((String) args.get("hover"));
+        final int[] hover = Boolean.TRUE.equals(args.get("no-hover")) ? new int[] { 0, 0 }
+            : hoverPoint((String) args.get("hover"));
         PixelCount.Spec counting;
         try {
             counting = PixelCount.spec(args);
@@ -69,6 +71,7 @@ final class RenderCommands extends ClientCommands {
             private boolean hudWasHidden;
             private boolean hudChanged;
             private String screen;
+            private Slot hovered;
             private boolean hovering;
             // The first frames after a move can still draw the mouse where it was.
             private int hoverFrames = HOVER_SETTLE_FRAMES;
@@ -117,6 +120,7 @@ final class RenderCommands extends ClientCommands {
                 if (!saved) {
                     saved = true;
                     screen = screenName();
+                    hovered = StateCommands.hoveredSlot(mc.currentScreen);
                     file.delete();
                     ScreenShotHelper
                         .saveScreenshot(mc.mcDataDir, fileName, mc.displayWidth, mc.displayHeight, mc.getFramebuffer());
@@ -134,8 +138,17 @@ final class RenderCommands extends ClientCommands {
                 out.put("height", (long) mc.displayHeight);
                 out.put("bytes", file.length());
                 out.put("screen", screen);
-                // A chat or menu left open by accident spoils a whole batch of comparison shots.
-                if (screen != null) out.put("warning", screen + " was open, so it's in the shot");
+                // A chat or menu left open by accident spoils a whole batch of comparison shots, and a click leaves the
+                // mouse on its slot, where the tooltip hides the stack the shot was for.
+                if (screen != null) {
+                    String warning = screen + " was open, so it's in the shot";
+                    if (hovered != null && hovered.getHasStack()) {
+                        out.put("hoveredSlot", (long) hovered.slotNumber);
+                        warning += ". The mouse is on slot " + hovered.slotNumber
+                            + ", so its tooltip is too, --no-hover moves it off first";
+                    }
+                    out.put("warning", warning);
+                }
                 if (counting != null) {
                     java.awt.image.BufferedImage image;
                     try {

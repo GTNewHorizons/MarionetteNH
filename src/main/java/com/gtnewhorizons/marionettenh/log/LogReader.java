@@ -70,15 +70,22 @@ public final class LogReader {
             throw new IOException("no such log: " + file);
         }
         if (problems) {
-            return problems(
+            Long cursor = (Long) args.get("cursor");
+            boolean sinceLaunch = Boolean.TRUE.equals(args.get("since-launch"));
+            if (sinceLaunch) cursor = launchCursor(gameDir, file);
+            Map<String, Object> out = problems(
                 source,
                 file,
                 limit,
                 grep,
                 Boolean.TRUE.equals(args.get("warnings")),
-                (Long) args.get("cursor"),
+                cursor,
                 (String) args.get("baseline"),
                 (String) args.get("save-baseline"));
+            if (sinceLaunch && cursor == null) {
+                out.put("note", "no launch of this game is recorded for this log, so this is everything in it");
+            }
+            return out;
         }
         return result(source, file, limit, grep, false);
     }
@@ -160,6 +167,44 @@ public final class LogReader {
             out.put("baselineSize", (long) all.size());
         }
         return out;
+    }
+
+    /** Remembers where the FML log ends as launch answers, for logs --since-launch, and returns it. */
+    public static long markLaunched(File gameDir) {
+        long cursor = cursor(gameDir);
+        try {
+            Files.write(
+                launchMark(gameDir).toPath(),
+                Arrays
+                    .asList(Long.toString(cursor), firstLine(new File(new File(gameDir, "logs"), fmlLogName(gameDir)))),
+                StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            // Only costs since-launch, which then says so
+        }
+        return cursor;
+    }
+
+    /** Null when that log is another game's, started since by hand. Its first line has the time it started. */
+    private static Long launchCursor(File gameDir, File log) {
+        try {
+            List<String> mark = Files.readAllLines(launchMark(gameDir).toPath(), StandardCharsets.UTF_8);
+            return mark.size() == 2 && mark.get(1)
+                .equals(firstLine(log)) ? Long.valueOf(mark.get(0)) : null;
+        } catch (IOException | NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private static File launchMark(File gameDir) {
+        return new File(gameDir, "marionette/launch.cursor");
+    }
+
+    /** Latin-1, which takes any bytes and gives the same text for them each time. */
+    private static String firstLine(File log) throws IOException {
+        try (java.io.BufferedReader in = Files.newBufferedReader(log.toPath(), StandardCharsets.ISO_8859_1)) {
+            String line = in.readLine();
+            return line == null ? "" : line;
+        }
     }
 
     /**

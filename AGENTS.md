@@ -27,6 +27,7 @@ README.md is the way in, `docs/guide.md` has the detail, `docs/agents.md` what m
   long commands (dumps, profiles, hotswap) don't count as a hang. `--stall SECONDS` changes the limit.
 - Trouble (death, crash, disconnect, error screens) stops waits at once and rides along on the next reply as `alerts`.
   Read them before carrying on.
+- After a click the mouse stays on that slot, and its tooltip covers the stack. `screenshot --no-hover` moves it off.
 - Stop your games when you're done with them. One nothing has used for 30 minutes saves and closes itself (2 hours for a
   client with its input unlocked). For a longer quiet spell use `keep --for 3h`, or `launch --keep 3h`. `games` lists
   every game on the machine, `games --stop-idle` closes the forgotten ones.
@@ -35,15 +36,16 @@ README.md is the way in, `docs/guide.md` has the detail, `docs/agents.md` what m
 
 ## Working on Marionette itself
 
-- Java 17+ for Gradle (`JAVA_HOME`), the mod and CLI target Java 8. `./gradlew build` builds and runs the unit tests.
+- Any Java from 8 up runs Gradle, which fetches the JDK it builds with. The mod and CLI target Java 8. `./gradlew build`
+  builds and runs the unit tests.
 - Every command is a row in its group's class in `command/table/` plus a handler, listed in
   `client/command/GameCommands` or, for server-thread commands, `common/command/ServerCommands`. After changing a row
-  run `./gradlew generateDocs`. A test fails when `docs/commands.md` is stale.
+  run `./gradlew generateDocs`. A test fails when `docs/commands.md` is stale. The example replies in it come from a
+  live game: after changing what a command answers, run `scripts/capture_replies.py` first.
 - Code that needs another mod goes in `compat/<mod>`. The CLI jar's packages use no game classes and server code uses no
   client ones (`PackagesTest`). `docs/internals.md` has the package map.
 - `./gradlew spotlessApply` before committing.
 - Game-side code must never throw out of a tick, render or FML event: a control tool must not take the game down.
   Anything that waits across frames is a `Deferred` with a deadline, and releases what it holds in `cancel()`.
-- Commit finished work on master as the user, with no agent attribution, and never push. Each commit starts a
-  background release build (`scripts/release.py`, hooks installed with `--install-hooks`), and `bin/marionette` moves to
-  it once its tests pass.
+- With the hooks from `scripts/release.py --install-hooks`, each commit on master starts a release build in the
+  background, and `bin/marionette` moves to it once its tests pass.

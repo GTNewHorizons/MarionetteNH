@@ -1,0 +1,16 @@
+{
+  "ok": true,
+  "result": {
+    "dim": 0,
+    "distinct": 4,
+    "counts": {
+      "minecraft:dirt@0": 162,
+      "minecraft:grass@0": 81,
+      "minecraft:stone@0": 4,
+      "minecraft:chest@2": 1
+    },
+    "tileCount": 1,
+    "tiles": [{"x": 963, "y": 4, "z": -605, "tile": "net.minecraft.tileentity.TileEntityChest"}],
+    "unloadedColumns": 0
+  }
+}

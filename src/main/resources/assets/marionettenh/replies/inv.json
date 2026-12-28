@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "result": {
+    "tile": "net.minecraft.tileentity.TileEntityChest",
+    "size": 27,
+    "stackLimit": 64,
+    "filled": 1,
+    "slots": [{"slot": 0, "item": {"id": "minecraft:diamond", "meta": 0, "count": 4}}]
+  }
+}

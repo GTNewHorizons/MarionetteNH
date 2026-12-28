@@ -178,13 +178,13 @@ def main():
     click = must("click-slot", "--slot", stone_slot)
     print(json.dumps(click))
     check(click.get("slotAfter") is None, "left click took the stack out of the slot")
-    check((click.get("heldAfter") or {}).get("count") == 64, "the stack is on the cursor")
+    check((click.get("cursorAfter") or {}).get("count") == 64, "the stack is on the cursor")
     click = must("click-slot", "--slot", stone_slot, "--button", "right")
     check((click.get("slotAfter") or {}).get("count") == 1, "right click placed one")
-    check((click.get("heldAfter") or {}).get("count") == 63, "63 left on the cursor")
+    check((click.get("cursorAfter") or {}).get("count") == 63, "63 left on the cursor")
     click = must("click-slot", "--slot", stone_slot)
     check((click.get("slotAfter") or {}).get("count") == 64, "left click put the rest back")
-    check(click.get("heldAfter") is None, "the cursor is empty again")
+    check(click.get("cursorAfter") is None, "the cursor is empty again")
 
     click = must("click-slot", "--slot", stone_slot, "--shift")
     print(json.dumps(click))
@@ -705,7 +705,8 @@ def verify_world_interaction():
     must("chat", "--text", "/setblock ~ ~-1 ~ minecraft:dirt")
     must("wait-for", "--ticks", 10, "--timeout", 30)
     before = must("look", "--pitch", 90).get("target") or {}
-    check(before.get("block") == "minecraft:dirt", "the dirt is there to break")
+    # Grass next to it can have spread onto it by now
+    check(before.get("block") in ("minecraft:dirt", "minecraft:grass"), "the dirt is there to break")
     # Bare hands take about 15 ticks a block, any longer digs a pit under the player.
     attacked = must("attack", "--ticks", 20)
     print(json.dumps(attacked))
@@ -787,7 +788,10 @@ def verify_alerts():
     check(bool(server) and any("sleep" in frame for frame in server[0].get("stack", [])), "with the server thread's stack")
     check(mar("--stall", 4, "state").get("ok"), "the client still answers meanwhile")
     must("watch", "--stop", "--name", "hang")
-    check(must("player").get("health", 0) > 0, "the server runs again after the stall")
+    server = must("player", "--inventory")
+    check(server.get("health", 0) > 0, "the server runs again after the stall")
+    check([s["index"] for s in server["main"]] == [s["index"] for s in must("inventory")["main"]],
+          "player --inventory lists the same slots as the client")
 
     # a client busy with one of Marionette's own commands isn't hung, the next command waits its turn
     sleeper = subprocess.Popen(["java", "-jar", CLI, "--dir", args.dir, "--stall", "3", "peek", "--root", "class",

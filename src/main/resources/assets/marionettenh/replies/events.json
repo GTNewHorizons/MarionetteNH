@@ -1,0 +1,52 @@
+{
+  "ok": true,
+  "result": {
+    "events": [
+      {
+        "seq": 11,
+        "timeMs": 1798498798208,
+        "type": "click",
+        "data": {
+          "x": 141,
+          "y": 62,
+          "button": 0,
+          "shift": false,
+          "screenBefore": "net.minecraft.client.gui.inventory.GuiChest",
+          "screenAfter": "net.minecraft.client.gui.inventory.GuiChest",
+          "slot": 0,
+          "slotBefore": {"id": "minecraft:diamond", "meta": 0, "count": 5, "name": "Diamond"},
+          "slotAfter": null,
+          "cursorBefore": null,
+          "cursorAfter": {"id": "minecraft:diamond", "meta": 0, "count": 5, "name": "Diamond"},
+          "changed": [{"slot": 0, "item": null}]
+        }
+      },
+      {
+        "seq": 12,
+        "timeMs": 1798498799392,
+        "type": "click",
+        "data": {
+          "x": 141,
+          "y": 129,
+          "button": 1,
+          "shift": false,
+          "screenBefore": "net.minecraft.client.gui.inventory.GuiChest",
+          "screenAfter": "net.minecraft.client.gui.inventory.GuiChest",
+          "slot": 27,
+          "slotBefore": null,
+          "slotAfter": {"id": "minecraft:diamond", "meta": 0, "count": 1, "name": "Diamond"},
+          "cursorBefore": {"id": "minecraft:diamond", "meta": 0, "count": 5, "name": "Diamond"},
+          "cursorAfter": {"id": "minecraft:diamond", "meta": 0, "count": 4, "name": "Diamond"},
+          "changed": [
+            {
+              "slot": 27,
+              "item": {"id": "minecraft:diamond", "meta": 0, "count": 1, "name": "Diamond"}
+            }
+          ]
+        }
+      }
+    ],
+    "next": 17,
+    "dropped": false
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "ok": true,
+  "result": {
+    "hotbarSlot": 0,
+    "held": {"id": "minecraft:chest", "meta": 0, "count": 1, "name": "Chest"},
+    "cursor": null,
+    "armor": [],
+    "main": [
+      {"index": 0, "item": {"id": "minecraft:chest", "meta": 0, "count": 1, "name": "Chest"}},
+      {"index": 9, "item": {"id": "minecraft:diamond", "meta": 0, "count": 1, "name": "Diamond"}}
+    ]
+  }
+}

@@ -1,5 +1,6 @@
 package com.gtnewhorizons.marionettenh.command.table;
 
+import static com.gtnewhorizons.marionettenh.command.ArgSpec.integer;
 import static com.gtnewhorizons.marionettenh.command.ArgSpec.number;
 import static com.gtnewhorizons.marionettenh.command.ArgSpec.string;
 
@@ -11,6 +12,11 @@ final class SharedArgs {
     private SharedArgs() {}
 
     static final ArgSpec TIMEOUT_30 = number("timeout", "Give up after this many seconds.").def(30L);
+
+    /** A client fills in its player's before it asks the server, see ServerSideCommands. */
+    static final ArgSpec DIM = integer(
+        "dim",
+        "Dimension. Default is the player's, or the overworld for a command sent straight to a server.");
 
     static final ArgSpec ROOT_PLAYER = string(
         "player",

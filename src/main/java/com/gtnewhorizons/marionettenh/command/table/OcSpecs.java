@@ -5,6 +5,7 @@ import static com.gtnewhorizons.marionettenh.command.ArgSpec.choice;
 import static com.gtnewhorizons.marionettenh.command.ArgSpec.integer;
 import static com.gtnewhorizons.marionettenh.command.ArgSpec.number;
 import static com.gtnewhorizons.marionettenh.command.ArgSpec.string;
+import static com.gtnewhorizons.marionettenh.command.table.SharedArgs.DIM;
 
 import java.util.Arrays;
 import java.util.List;
@@ -25,7 +26,7 @@ public final class OcSpecs {
             .arg(integer("x", "Block x.").required())
             .arg(integer("y", "Block y.").required())
             .arg(integer("z", "Block z.").required())
-            .arg(integer("dim", "Dimension. Default is the overworld."))
+            .arg(DIM)
             .returns("cancelled and data, the table a Lua script would get.")
             .onDedicated()
             .example("marionette oc-analyze --x 10 --y 4 --z 10")
@@ -37,7 +38,7 @@ public final class OcSpecs {
             .arg(integer("x", "Block x.").required())
             .arg(integer("y", "Block y.").required())
             .arg(integer("z", "Block z.").required())
-            .arg(integer("dim", "Dimension. Default is the overworld."))
+            .arg(DIM)
             .arg(choice("side", "Face the computer touches.", "down", "up", "north", "south", "west", "east").def("up"))
             .arg(string("method", "Callback name.").required())
             .arg(string("args", "What to pass it, a JSON list. Objects and lists in it become tables."))
@@ -56,7 +57,7 @@ public final class OcSpecs {
             .arg(integer("x", "Block x of the computer case, or of an empty spot for one.").required())
             .arg(integer("y", "Block y.").required())
             .arg(integer("z", "Block z.").required())
-            .arg(integer("dim", "Dimension. Default is the overworld."))
+            .arg(DIM)
             .arg(string("code", "The script itself."))
             .arg(string("file", "The script, from this file.").localPath())
             .arg(string("args", "What the script gets as ..., a JSON list. Objects and lists in it become tables."))
@@ -94,7 +95,7 @@ public final class OcSpecs {
             .arg(integer("x", "Block x of the screen.").required())
             .arg(integer("y", "Block y.").required())
             .arg(integer("z", "Block z.").required())
-            .arg(integer("dim", "Dimension. Default is the overworld."))
+            .arg(DIM)
             .arg(string("type", "Type this first, a key at a time. A new line is Enter. Needs a keyboard next to it."))
             .arg(
                 string(

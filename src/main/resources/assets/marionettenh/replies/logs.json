@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "result": {
+    "source": "fml",
+    "path": "/path/to/run/client/logs/fml-client-latest.log",
+    "fromLine": 1339,
+    "linesRead": 241,
+    "distinct": 1,
+    "occurrences": 1,
+    "problems": [
+      {
+        "level": "ERROR",
+        "logger": "NotEnoughItems/",
+        "thread": "Client thread",
+        "message": "Failed to load 'untranslator.cfg' file nei:untranslator.cfg",
+        "count": 1,
+        "line": 1562
+      }
+    ],
+    "cursor": 227101
+  }
+}

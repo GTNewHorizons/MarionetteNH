@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "result": {
+    "seconds": 1.008,
+    "frames": {
+      "count": 121,
+      "perSecond": 119.997,
+      "avgMs": 8.326,
+      "p50Ms": 8.393,
+      "p95Ms": 9.43,
+      "p99Ms": 9.947,
+      "maxMs": 10.111
+    },
+    "server": {"ticksSampled": 20, "msptAvg": 0.556, "msptMax": 0.641, "tps": 20.0},
+    "gc": {"collections": 0, "ms": 0},
+    "mainThreadAllocMBPerSecond": 5.113,
+    "heap": {"usedMB": 406, "maxMB": 5461},
+    "entities": {"total": 1, "top": {"net.minecraft.client.entity.EntityClientPlayerMP": 1}},
+    "tileEntities": {"total": 1, "top": {"net.minecraft.tileentity.TileEntityChest": 1}}
+  }
+}

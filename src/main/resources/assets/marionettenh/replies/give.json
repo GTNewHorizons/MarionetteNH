@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "result": {
+    "player": "Developer",
+    "slot": 0,
+    "item": {"id": "minecraft:chest", "meta": 0, "count": 1},
+    "held": true,
+    "clientKnows": true
+  }
+}

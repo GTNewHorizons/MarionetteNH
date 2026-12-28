@@ -58,11 +58,10 @@ public final class ActSpecs {
     private ActSpecs() {}
 
     public static final List<CommandSpec> ALL = Arrays.asList(
-        CommandSpec
-            .of(
-                "click-slot",
-                CommandTable.ACT,
-                "Click a container slot with a real mouse event, through the normal GUI and NEI handling.")
+        CommandSpec.of(
+            "click-slot",
+            CommandTable.ACT,
+            "Click a container slot with a real mouse event, through the normal GUI and NEI handling. The mouse stays on the slot afterwards.")
             .arg(integer("slot", "Container slot index, as listed by ui.").required())
             .arg(choice("button", "Mouse button.", "left", "right", "middle").def("left"))
             .arg(bool("shift", "Hold shift during the click.").def(Boolean.FALSE))
@@ -71,7 +70,9 @@ public final class ActSpecs {
                 integer("settle-ticks", "Client ticks to wait for the server's answer afterwards.").def(5L)
                     .range(0, 400))
             .arg(SYNC)
-            .returns("The slot and held item before and after, plus every slot that changed.")
+            .returns(
+                "slotBefore and slotAfter, cursorBefore and cursorAfter (the stack on the mouse), and changed, every slot"
+                    + " that changed.")
             .example("marionette click-slot --slot 36 --button right")
             .build(),
         CommandSpec.of(

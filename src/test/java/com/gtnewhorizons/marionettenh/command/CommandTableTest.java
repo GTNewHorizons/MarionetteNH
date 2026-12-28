@@ -77,6 +77,32 @@ class CommandTableTest {
                 .keySet());
     }
 
+    /** A renamed command would leave its example reply behind, shown nowhere. */
+    @Test
+    void everyExampleReplyIsAnOkReplyOfARealCommand() throws Exception {
+        java.io.File[] files = projectFile("src/main/resources/assets/marionettenh/replies/state.json").getParentFile()
+            .listFiles();
+        assertTrue(files != null && files.length > 0);
+        for (java.io.File file : files) {
+            CommandSpec spec = CommandTable.get(
+                file.getName()
+                    .replace(".json", ""));
+            assertTrue(spec != null, file.getName());
+            Object reply = com.gtnewhorizons.marionettenh.util.Json.parse(Docs.reply(spec));
+            assertEquals(Boolean.TRUE, ((Map<?, ?>) reply).get("ok"), file.getName());
+        }
+    }
+
+    @Test
+    void theIndexTakesTheFirstSentence() {
+        assertEquals("Reads 1.7.10 worlds.", Docs.firstSentence("Reads 1.7.10 worlds. And more."));
+        assertEquals("No full stop", Docs.firstSentence("No full stop"));
+        String start = "List every game with Marionette in it running on this machine";
+        assertEquals(
+            start + ".",
+            Docs.oneLine(start + ", whichever session, project or folder it belongs to and whoever started it."));
+    }
+
     @Test
     void everyCommandIsDocumented() {
         for (CommandSpec spec : CommandTable.ALL) {

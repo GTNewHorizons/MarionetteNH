@@ -1,11 +1,36 @@
 package com.gtnewhorizons.marionettenh.command;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.util.Map;
 
 /** Text generated from the command table: CLI help and docs/commands.md. */
 public final class Docs {
 
+    private static final String REPLIES = "/assets/marionettenh/replies/";
+
+    private static final int ONE_LINE = 110;
+    private static final int SHORTEST_LINE = 40;
+
     private Docs() {}
+
+    /** A reply a real game gave, as scripts/capture_replies.py saved it, or null for a command without one. */
+    static String reply(CommandSpec spec) {
+        try (InputStream in = Docs.class.getResourceAsStream(REPLIES + spec.name + ".json")) {
+            if (in == null) return null;
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buffer = new byte[4096];
+            int read;
+            while ((read = in.read(buffer)) > 0) out.write(buffer, 0, read);
+            return new String(out.toByteArray(), StandardCharsets.UTF_8).replace("\r\n", "\n")
+                .trim();
+        } catch (IOException e) {
+            return null;
+        }
+    }
 
     public static String helpIndex() {
         StringBuilder out = new StringBuilder();
@@ -70,11 +95,25 @@ public final class Docs {
                 .append(spec.returns)
                 .append('\n');
         }
+        if (!spec.failures.isEmpty()) {
+            out.append("\nFails with:\n");
+            for (Map.Entry<String, String> failure : spec.failures.entrySet()) {
+                out.append("  ")
+                    .append(failure.getKey())
+                    .append(": ")
+                    .append(failure.getValue())
+                    .append('\n');
+            }
+        }
         if (!spec.example.isEmpty()) {
             out.append(spec.example.contains("\n") ? "\nExamples:\n  " : "\nExample: ")
                 .append(spec.example.replace("\n", "\n  "))
                 .append('\n');
         }
+        String reply = reply(spec);
+        if (reply != null) out.append("\nA reply, long lists cut short:\n  ")
+            .append(reply.replace("\n", "\n  "))
+            .append('\n');
         return out.toString();
     }
 
@@ -95,7 +134,24 @@ public final class Docs {
         StringBuilder out = new StringBuilder();
         out.append("# marionette commands\n\n");
         out.append(
-            "Generated from `CommandTable`. Do not edit by hand. Run `gradlew generateDocs` after changing it.\n");
+            "Generated from `CommandTable`. Do not edit by hand. Run `gradlew generateDocs` after changing it.\n"
+                + "`marionette help <command>` prints the same for one command.\n\n"
+                + "The replies shown are real ones, with long lists cut short. `expect --path` and `--fields` take paths"
+                + " inside `result`,\nsuch as `slots[0].item.count`.\n\n## Index\n");
+        for (String group : CommandTable.groups()) {
+            out.append("\n**")
+                .append(group)
+                .append("**\n\n");
+            for (CommandSpec spec : CommandTable.ALL) {
+                if (spec.group.equals(group)) out.append("- [`")
+                    .append(spec.name)
+                    .append("`](#")
+                    .append(spec.name)
+                    .append(") ")
+                    .append(oneLine(spec.summary))
+                    .append('\n');
+            }
+        }
         for (String group : CommandTable.groups()) {
             out.append("\n## ")
                 .append(group)
@@ -105,6 +161,26 @@ public final class Docs {
             }
         }
         return out.toString();
+    }
+
+    /** Up to the first full stop that ends a sentence, not the one in 1.7.10 or world.dat. */
+    static String firstSentence(String text) {
+        for (int i = 0; i < text.length() - 1; i++) {
+            if (text.charAt(i) == '.' && text.charAt(i + 1) == ' ') return text.substring(0, i + 1);
+        }
+        return text;
+    }
+
+    /** The first sentence, or as much of a long one as makes sense by itself. */
+    static String oneLine(String summary) {
+        String sentence = firstSentence(summary);
+        if (sentence.length() <= ONE_LINE) return sentence;
+        int cut = sentence.length();
+        for (String end : new String[] { ": ", ", ", " (" }) {
+            int at = sentence.indexOf(end, SHORTEST_LINE);
+            if (at >= 0) cut = Math.min(cut, at);
+        }
+        return cut == sentence.length() ? sentence : sentence.substring(0, cut) + ".";
     }
 
     private static void section(StringBuilder out, CommandSpec spec) {
@@ -150,10 +226,24 @@ public final class Docs {
                 .append(spec.returns)
                 .append('\n');
         }
+        if (!spec.failures.isEmpty()) {
+            out.append("\nFails with:\n\n");
+            for (Map.Entry<String, String> failure : spec.failures.entrySet()) {
+                out.append("- `")
+                    .append(failure.getKey())
+                    .append("`: ")
+                    .append(failure.getValue())
+                    .append('\n');
+            }
+        }
         if (!spec.example.isEmpty()) {
             out.append("\n```bash\n")
                 .append(spec.example)
                 .append("\n```\n");
         }
+        String reply = reply(spec);
+        if (reply != null) out.append("\n```json\n")
+            .append(reply)
+            .append("\n```\n");
     }
 }

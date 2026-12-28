@@ -3,6 +3,7 @@ package com.gtnewhorizons.marionettenh.command.table;
 import static com.gtnewhorizons.marionettenh.command.ArgSpec.bool;
 import static com.gtnewhorizons.marionettenh.command.ArgSpec.integer;
 import static com.gtnewhorizons.marionettenh.command.ArgSpec.string;
+import static com.gtnewhorizons.marionettenh.command.table.SharedArgs.DIM;
 
 import java.util.Arrays;
 import java.util.List;
@@ -23,7 +24,7 @@ public final class GregTechSpecs {
             .arg(integer("x", "Block x. Default is what the crosshair is on."))
             .arg(integer("y", "Block y."))
             .arg(integer("z", "Block z."))
-            .arg(integer("dim", "Dimension. Default is the player's."))
+            .arg(DIM)
             .arg(bool("check", "Force a structure check first.").def(Boolean.FALSE))
             .returns(
                 "class, name, power and progress, scanner lines, and for a multiblock formed, structureErrors, checkRecipeResult, efficiency, maintenance and hatches with their contents. frozen when a server with nobody on has stopped ticking it, see chunk-load.")
@@ -37,7 +38,7 @@ public final class GregTechSpecs {
             .arg(integer("x", "Block x. Default is what the crosshair is on."))
             .arg(integer("y", "Block y."))
             .arg(integer("z", "Block z."))
-            .arg(integer("dim", "Dimension. Default is the player's."))
+            .arg(DIM)
             .arg(
                 integer("size", "Stack size given to the projector, which sets tier or length on most machines.")
                     .def(1L)
@@ -54,7 +55,7 @@ public final class GregTechSpecs {
             .arg(integer("x", "Block x.").required())
             .arg(integer("y", "Block y.").required())
             .arg(integer("z", "Block z.").required())
-            .arg(integer("dim", "Dimension. Default is the player's."))
+            .arg(DIM)
             .arg(integer("facing", "Front facing, 0 down, 1 up, 2 north, 3 south, 4 west, 5 east.").range(0, 5))
             .returns("placed, the block and the machine's class and name.")
             .onDedicated()
@@ -67,7 +68,7 @@ public final class GregTechSpecs {
             .arg(integer("x", "Block x. Default is what the crosshair is on."))
             .arg(integer("y", "Block y."))
             .arg(integer("z", "Block z."))
-            .arg(integer("dim", "Dimension. Default is the player's."))
+            .arg(DIM)
             .arg(bool("power", "Fill its energy buffer, or the energy hatches on a multiblock.").def(Boolean.FALSE))
             .arg(string("item", "Item to put in, modid:name or modid:name@meta, as items prints it."))
             .arg(
@@ -116,7 +117,7 @@ public final class GregTechSpecs {
             .arg(integer("x2", "Opposite corner x, for a box."))
             .arg(integer("y2", "Opposite corner y."))
             .arg(integer("z2", "Opposite corner z."))
-            .arg(integer("dim", "Dimension. Default is the player's."))
+            .arg(DIM)
             .returns(
                 "material, small, placed, skipped, the block and meta at x, y, z, and natural, isSmall and stone as"
                     + " GT reads that ore back.")

@@ -122,7 +122,6 @@ public final class GameCommands extends ClientCommands {
         h.put("weather", server::weather);
         h.put("tick-warp", args -> server("tick-warp", args));
         h.put("run", this::run);
-        h.put("use-item", args -> server("use-item", args));
         h.put("render-list", render::renderList);
         h.put("f3", AngelicaF3::run);
         h.put("capture-frame", render::captureFrame);

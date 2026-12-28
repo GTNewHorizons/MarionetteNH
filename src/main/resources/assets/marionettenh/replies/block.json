@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "result": {
+    "x": 963,
+    "y": 4,
+    "z": -605,
+    "dim": 0,
+    "block": "minecraft:chest",
+    "meta": 2,
+    "tile": "net.minecraft.tileentity.TileEntityChest",
+    "nbt": {"Items": [], "id": "Chest", "x": 963, "y": 4, "z": -605},
+    "client": {
+      "block": "minecraft:chest",
+      "meta": 2,
+      "tile": "net.minecraft.tileentity.TileEntityChest",
+      "nbt": {"Items": [], "id": "Chest", "x": 963, "y": 4, "z": -605}
+    },
+    "sync": {"same": true, "differing": [], "onlyServer": [], "onlyClient": []}
+  }
+}

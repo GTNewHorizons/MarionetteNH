@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "result": {
+    "player": "Developer",
+    "from": 0,
+    "dim": 0,
+    "x": 963.0,
+    "y": 4.0,
+    "z": -605.0,
+    "yaw": -90.0,
+    "pitch": 24.687,
+    "clientDim": 0
+  }
+}

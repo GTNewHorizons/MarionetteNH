@@ -1,0 +1,28 @@
+{
+  "ok": true,
+  "result": {
+    "targetBefore": {
+      "type": "block",
+      "x": 963,
+      "y": 4,
+      "z": -605,
+      "side": 4,
+      "block": "minecraft:chest",
+      "meta": 2,
+      "tile": "net.minecraft.tileentity.TileEntityChest"
+    },
+    "targetAfter": {
+      "type": "block",
+      "x": 963,
+      "y": 4,
+      "z": -605,
+      "side": 4,
+      "block": "minecraft:chest",
+      "meta": 2,
+      "tile": "net.minecraft.tileentity.TileEntityChest"
+    },
+    "screen": "net.minecraft.client.gui.inventory.GuiChest",
+    "settledMs": 175,
+    "sync": {"synced": true, "serverTicks": 1, "ms": 158}
+  }
+}

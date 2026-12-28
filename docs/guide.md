@@ -31,6 +31,10 @@ quits and waits for the process to end, and kills it if it hangs. Both also work
 runServer` or `runFullPackServer`, EULA accepted for you), which `@server stop` aims at. After 600 seconds `launch`
 gives up and leaves the game running, so give a first Gradle set-up a longer `--timeout`.
 
+The Gradle daemon a launch started outlives `stop`, as after any Gradle build, and goes by itself after three idle
+hours. `launch --replay` doesn't use Gradle at all. `./gradlew --stop` ends every daemon of that Gradle version, other
+people's builds included.
+
 Any game with Marionette in it answers FML's questions while starting with yes, missing blocks included, and doesn't
 pause when its window loses focus. `--jvm -Dfml.queryResult=cancel` answers no.
 

@@ -1,0 +1,19 @@
+{
+  "ok": true,
+  "result": {
+    "x": 141,
+    "y": 129,
+    "button": 1,
+    "shift": false,
+    "screenBefore": "net.minecraft.client.gui.inventory.GuiChest",
+    "screenAfter": "net.minecraft.client.gui.inventory.GuiChest",
+    "slot": 27,
+    "slotBefore": null,
+    "slotAfter": {"id": "minecraft:diamond", "meta": 0, "count": 1, "name": "Diamond"},
+    "cursorBefore": {"id": "minecraft:diamond", "meta": 0, "count": 5, "name": "Diamond"},
+    "cursorAfter": {"id": "minecraft:diamond", "meta": 0, "count": 4, "name": "Diamond"},
+    "changed": [{"slot": 27, "item": {"id": "minecraft:diamond", "meta": 0, "count": 1, "name": "Diamond"}}],
+    "screen": "net.minecraft.client.gui.inventory.GuiChest",
+    "sync": {"synced": true, "serverTicks": 1, "ms": 200}
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "ok": true,
+  "result": {
+    "x": 141,
+    "y": 62,
+    "frames": 1,
+    "hoveredSlot": 0,
+    "slot": 0,
+    "landed": true,
+    "item": {"id": "minecraft:diamond", "meta": 0, "count": 5, "name": "Diamond"},
+    "lines": ["§fDiamond 264§h"],
+    "plain": ["Diamond 264"],
+    "source": "nei",
+    "mouseX": 141,
+    "mouseY": 62
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "ok": true,
+  "result": {
+    "screen": "net.minecraft.client.gui.inventory.GuiChest",
+    "width": 427,
+    "height": 240,
+    "buttons": [],
+    "textFields": [],
+    "container": {
+      "class": "net.minecraft.inventory.ContainerChest",
+      "guiLeft": 125,
+      "guiTop": 36,
+      "xSize": 176,
+      "ySize": 168,
+      "cursor": null,
+      "hoveredSlot": 0,
+      "slotCount": 63,
+      "slots": [
+        {
+          "slot": 0,
+          "x": 141,
+          "y": 62,
+          "inventory": "InventoryBasic",
+          "item": {"id": "minecraft:diamond", "meta": 0, "count": 4, "name": "Diamond"}
+        },
+        {
+          "slot": 27,
+          "x": 141,
+          "y": 129,
+          "inventory": "InventoryPlayer",
+          "item": {"id": "minecraft:diamond", "meta": 0, "count": 1, "name": "Diamond"}
+        }
+      ]
+    }
+  }
+}

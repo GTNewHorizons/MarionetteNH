@@ -40,7 +40,7 @@ final class ClickTask extends ClientCommands implements Deferred {
     private long waitUntilTick;
     private int frames;
     private Map<Integer, String> before;
-    private Object heldBefore;
+    private Object cursorBefore;
     private Object slotBefore;
     private String screenBefore;
 
@@ -85,7 +85,7 @@ final class ClickTask extends ClientCommands implements Deferred {
                 screenBefore = screenName();
                 if (target != null) {
                     before = slotSnapshot();
-                    heldBefore = item(mc.thePlayer.inventory.getItemStack());
+                    cursorBefore = item(mc.thePlayer.inventory.getItemStack());
                     slotBefore = item(target.getStack());
                 }
                 if (shift) runtime.input.hold(LSHIFT);
@@ -148,8 +148,8 @@ final class ClickTask extends ClientCommands implements Deferred {
             out.put("slot", (long) target.slotNumber);
             out.put("slotBefore", slotBefore);
             out.put("slotAfter", item(target.getStack()));
-            out.put("heldBefore", heldBefore);
-            out.put("heldAfter", item(mc.thePlayer.inventory.getItemStack()));
+            out.put("cursorBefore", cursorBefore);
+            out.put("cursorAfter", item(mc.thePlayer.inventory.getItemStack()));
             if (mc.currentScreen == screen) out.put("changed", changedSlots());
         }
         runtime.event("click", out);

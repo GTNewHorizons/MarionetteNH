@@ -32,6 +32,8 @@ val cliJar = tasks.register<Jar>("cliJar") {
         include("com/gtnewhorizons/marionettenh/agent/**")
         // Scripts that run --file finds by name
         include("assets/marionettenh/scripts/**")
+        // Example replies, for help
+        include("assets/marionettenh/replies/**")
     }
     // What run compiles scripts with: the names in the sources, for a pack that only has SRG ones
     val names = tasks.named<GenSrgMappingsTask>("generateForgeSrgMappings")
