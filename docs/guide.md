@@ -229,7 +229,8 @@ Most wrong answers come from two servers that aren't alike:
    shares its base's mods, so that only does for comparing configs or JVM flags.
 2. `tick-freeze` both as soon as they're up. A base that was loaded a thousand ticks later isn't the same base.
 3. `chunk-load` the same places on both, in the same order. Nothing ticks unless something is loaded.
-4. `tick-step` both by the same few hundred ticks, so machines and the JIT settle.
+4. Let machines and the JIT settle. `run --file Settle` on one server returns `ticks`, and `tick-step --timeout 100` runs
+   the same number on the other. If `level` is false, `Settle` ran out of time. Run `Settle` again and add up the `ticks`.
 
 `notes` says what still isn't alike. The JIT also compiles each launch a little differently, and a whole base is noisy:
 the same server launched twice came out up to 9% apart. For a difference that small, relaunch both and compare again, or

@@ -1,7 +1,9 @@
 package com.gtnewhorizons.marionettenh.cli.script;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -17,6 +19,7 @@ final class ScriptSource {
 
     /** Where a project keeps scripts that --file finds by name alone. */
     private static final String PROJECT_FOLDER = "marionette";
+    private static final String BUNDLED_FOLDER = "/assets/marionettenh/scripts/";
     private static final String SUFFIX = ".java";
     private static final String CODE_NAME = "Code";
     private static final Pattern IMPORT = Pattern.compile("\\G\\s*import\\s[^;]+;");
@@ -61,7 +64,7 @@ final class ScriptSource {
         return new ScriptSource(CODE_NAME, out.toString());
     }
 
-    /** A path, or a name to look for in the project's marionette folder. */
+    /** A path, or a name to look for in the project's marionette folder and then among Marionette's own scripts. */
     static ScriptSource ofFile(String file) throws IOException {
         File path = new File(file);
         String base = path.getName();
@@ -71,11 +74,14 @@ final class ScriptSource {
         if (path.getParent() == null) {
             File own = new File(PROJECT_FOLDER, base);
             if (own.isFile()) return new ScriptSource(name, read(own));
+            try (InputStream in = ScriptSource.class.getResourceAsStream(BUNDLED_FOLDER + base)) {
+                if (in != null) return new ScriptSource(name, new String(readAll(in), StandardCharsets.UTF_8));
+            }
         }
         throw new IOException(
             "no script at " + path.getAbsolutePath()
                 + (path.getParent() == null
-                    ? ", and none called " + name + " in " + new File(PROJECT_FOLDER).getAbsolutePath()
+                    ? ", in " + new File(PROJECT_FOLDER).getAbsolutePath() + " or among Marionette's own scripts"
                     : ""));
     }
 
@@ -88,6 +94,14 @@ final class ScriptSource {
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);
         }
+    }
+
+    private static byte[] readAll(InputStream in) throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] buffer = new byte[8192];
+        int read;
+        while ((read = in.read(buffer)) != -1) out.write(buffer, 0, read);
+        return out.toByteArray();
     }
 
     private static String read(File file) throws IOException {

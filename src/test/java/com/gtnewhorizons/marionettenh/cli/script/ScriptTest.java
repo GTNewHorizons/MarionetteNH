@@ -126,6 +126,13 @@ public class ScriptTest {
         }
     }
 
+    @Test
+    void bundledScriptsCompile() throws Exception {
+        String[] scripts = new File("src/main/resources/assets/marionettenh/scripts").list();
+        assertTrue(scripts.length > 0);
+        for (String script : scripts) assertNull(compile(ScriptSource.ofFile(script)).get("errors"), script);
+    }
+
     // ---- the CLI and the game without a socket between them ----
 
     private static Map<?, ?> run(String code, String args) throws Exception {

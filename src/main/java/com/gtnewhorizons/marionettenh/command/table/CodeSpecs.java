@@ -90,7 +90,8 @@ public final class CodeSpecs {
                     "file",
                     "A .java file with a class of the same name that extends"
                         + " com.gtnewhorizons.marionettenh.common.script.Script. A bare name is looked for in the"
-                        + " current folder's marionette folder."))
+                        + " current folder's marionette folder, then among Marionette's own scripts. MachineCost"
+                        + " lists which machines take the most time. Settle runs ticks until they stop getting faster."))
             .arg(string("args", "What the script reads with arg(), such as \"dim=180 top=5\"."))
             .arg(
                 choice(
@@ -114,7 +115,7 @@ public final class CodeSpecs {
                     + " errors by line, script_failed and the trace, or check_failed.")
             .onDedicated()
             .example("marionette run --code 'world(0).loadedTileEntityList.size()'")
-            .example("marionette run --file MyTest.java --args 'dim=0 top=5'")
+            .example("marionette run --file MachineCost --args 'dim=0 top=5'")
             .build(),
         CommandSpec.of(
             "side-check",

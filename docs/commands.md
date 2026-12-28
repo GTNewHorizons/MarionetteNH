@@ -2327,7 +2327,7 @@ Also works on a dedicated server.
 | Argument | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `--code` | string | no |  | An expression whose value to return, or statements that may return one. The common vanilla and Forge packages are imported, start with imports of your own for others. |
-| `--file` | string | no |  | A .java file with a class of the same name that extends com.gtnewhorizons.marionettenh.common.script.Script. A bare name is looked for in the current folder's marionette folder. |
+| `--file` | string | no |  | A .java file with a class of the same name that extends com.gtnewhorizons.marionettenh.common.script.Script. A bare name is looked for in the current folder's marionette folder, then among Marionette's own scripts. MachineCost lists which machines take the most time. Settle runs ticks until they stop getting faster. |
 | `--args` | string | no |  | What the script reads with arg(), such as "dim=180 top=5". |
 | `--thread` | server \| client \| own | no | `server` | Where it runs. server and client are the game's own threads, which wait for it, so nothing changes meanwhile unless the script calls runTicks. own lets the game run, for scripts that wait for ticks or frames and touch the game through onServer and onClient. |
 | `--timeout` | number | no | `60` | Give up after this many seconds. It can't stop a loop that never calls checkTime, which hangs the thread it runs on. |
@@ -2339,7 +2339,7 @@ Returns: value (what the script returned), printed, checks, samples (from time a
 
 ```bash
 marionette run --code 'world(0).loadedTileEntityList.size()'
-marionette run --file MyTest.java --args 'dim=0 top=5'
+marionette run --file MachineCost --args 'dim=0 top=5'
 ```
 
 ### `side-check`
