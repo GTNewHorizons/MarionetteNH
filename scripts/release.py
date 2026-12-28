@@ -11,6 +11,7 @@ merge or rewrite, in the background.
 
     python scripts/release.py                  build master's commit if it has no release yet, then switch to it
     python scripts/release.py --background     the same in a detached process, what the git hooks run
+    python scripts/release.py --skip-tests     the same without running the unit tests, about a third of the time
     python scripts/release.py --retry          the same, trying again a commit whose build failed
     python scripts/release.py --status         what's current, what master is, and any build running or failed
     python scripts/release.py --install-hooks  put the post-commit, post-merge and post-rewrite hooks in .git/hooks
@@ -195,7 +196,35 @@ def say(message):
     print("marionette release: " + message, flush=True)
 
 
-def build(commit, log):
+# Said once each as Gradle gets to them, since a first build can sit there for many minutes
+STAGES = (
+    ("Downloading http", "downloading Gradle, only the first time"),
+    ("> Task :decompileSrgJar", "setting Minecraft up"),
+    ("> Task :compileJava", "compiling"),
+    ("> Task :reobfJar", "making the jars"),
+    ("> Task :test\n", "running the unit tests"),
+)
+
+
+def follow(process, log_path, start):
+    """Says which stage the build has got to. Reads the log rather than a pipe, which the Gradle daemon would inherit
+    and hold open long after the build is done."""
+    said = set()
+    with open(log_path, encoding="utf-8", errors="replace") as log:
+        log.seek(start)
+        while True:
+            running = process.poll() is None
+            text = log.read()
+            for marker, message in STAGES:
+                if marker not in said and marker in text:
+                    said.add(marker)
+                    say(message)
+            if not running:
+                return process.returncode
+            time.sleep(0.5)
+
+
+def build(commit, log, tests=True):
     """Builds and tests commit in releases/build and adds it as releases/<commit>. True when it's there."""
     def run(args, cwd):
         log.write("\n$ " + " ".join(args) + "\n")
@@ -217,7 +246,13 @@ def build(commit, log):
     run(["git", "clean", "-fdq"], BUILD)
     started = time.time()
     gradlew = str(BUILD / ("gradlew.bat" if WINDOWS else "gradlew"))
-    if run([gradlew, "--console=plain", "test", "jar", "reobfJar", "cliJar"], BUILD) != 0:
+    tasks = (["test"] if tests else []) + ["jar", "reobfJar", "cliJar"]
+    args = [gradlew, "--console=plain", *tasks]
+    log.write("\n$ " + " ".join(args) + "\n")
+    log.flush()
+    process = subprocess.Popen(args, cwd=BUILD, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
+                               env=gradle_env(), **QUIET)
+    if follow(process, LOG, LOG.stat().st_size) != 0:
         return False
     libs = BUILD / "build" / "libs"
     fresh = [p for p in libs.glob("*.jar") if p.stat().st_mtime >= started - 2
@@ -245,6 +280,7 @@ def build(commit, log):
         "built": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
         "devJar": dev[0].name,
         "jar": obf[0].name,
+        "tested": tests,
     }
     (staging / "release.json").write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
     final = RELEASES / name
@@ -298,7 +334,7 @@ def prune():
         shutil.rmtree(trash, ignore_errors=True)
 
 
-def update():
+def update(tests=True):
     """Builds releases until the current one is master's commit, or master's commit has failed."""
     RELEASES.mkdir(exist_ok=True)
     while True:
@@ -319,10 +355,11 @@ def update():
                 if failed_for(commit):
                     result = 1
                     break
-                say("building " + commit[:10] + ", log in " + str(LOG))
+                say("building " + commit[:10] + ", a few minutes, or a good deal longer the first time while Gradle"
+                    " downloads Minecraft. Log in " + str(LOG))
                 with open(LOG, "w", encoding="utf-8", errors="replace") as log:
                     log.write("Release build of %s, %s\n" % (commit, time.strftime("%Y-%m-%d %H:%M:%S")))
-                    ok = build(commit, log)
+                    ok = build(commit, log, tests)
                 if not ok:
                     write_atomic(FAILED, json.dumps({
                         "commit": commit,
@@ -428,7 +465,7 @@ def main(argv):
             FAILED.unlink()
         except OSError:
             pass
-    return update()
+    return update(tests="--skip-tests" not in argv)
 
 
 if __name__ == "__main__":
