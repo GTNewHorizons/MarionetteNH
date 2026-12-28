@@ -169,7 +169,7 @@ class HungGameTest {
     }
 
     @Test
-    void stopLeavesAJvmThatOnlyHasADeadGamesPid() throws Exception {
+    void aJvmThatOnlyHasADeadGamesPidIsNoGame() throws Exception {
         ControlFile old = ControlFile.read(ControlFile.location(dir));
         int free;
         try (ServerSocket socket = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
@@ -186,6 +186,8 @@ class HungGameTest {
                 .toPath(),
             text.replace(String.valueOf(old.port), String.valueOf(free))
                 .getBytes("UTF-8"));
+        Map<String, Object> state = call("state");
+        assertEquals("not_running", ((Map<?, ?>) state.get("error")).get("code"), Json.write(state));
         Map<String, Object> reply = call("stop", "timeout", "1");
         assertEquals(Boolean.FALSE, ((Map<?, ?>) reply.get("result")).get("stopped"), Json.write(reply));
         assertTrue(game.isAlive());

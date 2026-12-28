@@ -40,6 +40,10 @@ import com.gtnewhorizons.marionettenh.util.Json;
  */
 public final class Owners {
 
+    private static final boolean WINDOWS = System.getProperty("os.name", "")
+        .toLowerCase()
+        .contains("win");
+
     static final String SESSION_ENV = OwnerFile.SESSION_ENV;
 
     /** Commands that only read, so any session may send them to any game. */
@@ -181,19 +185,35 @@ public final class Owners {
             socket.connect(new InetSocketAddress(InetAddress.getLoopbackAddress(), control.port), 500);
             return true;
         } catch (ConnectException refused) {
+            // Only Windows refuses for a hung game whose queue is full, with a CLI on Java 17 and up
+            return WINDOWS && processThere(control) && portInUse(control.port);
+        } catch (IOException e) {
+            // Otherwise a hung game's full queue makes connections time out, or on a Mac get reset. Windows can be slow
+            // to refuse a dead port too, and the pid can be another JVM's by now, so there the port has to be in use
+            return processThere(control) && (!WINDOWS || portInUse(control.port));
+        }
+    }
+
+    /** Whether the game's pid is a JVM, and true when there's no telling. */
+    private static boolean processThere(ControlFile control) {
+        try {
+            return Launcher.isJavaProcess(control.pid);
+        } catch (IOException unknown) {
+            return true;
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread()
+                .interrupt();
+            return true;
+        }
+    }
+
+    private static boolean portInUse(int port) {
+        // Not a ServerSocket, which would take connections and look like the game to another CLI
+        try (Socket probe = new Socket()) {
+            probe.bind(new InetSocketAddress(InetAddress.getLoopbackAddress(), port));
             return false;
         } catch (IOException e) {
-            // A hung game stops taking connections once enough are queued up. Then they time out, or on a Mac get
-            // reset, but they're never refused. Windows can be slow to refuse a dead port too, so the pid settles it
-            try {
-                return Launcher.isJavaProcess(control.pid);
-            } catch (IOException unknown) {
-                return true;
-            } catch (InterruptedException interrupted) {
-                Thread.currentThread()
-                    .interrupt();
-                return true;
-            }
+            return true;
         }
     }
 

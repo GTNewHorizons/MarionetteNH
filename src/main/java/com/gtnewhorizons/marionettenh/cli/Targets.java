@@ -550,6 +550,11 @@ public final class Targets implements Closeable {
                 try {
                     connection = new Connection(control);
                 } catch (ConnectException e) {
+                    if (!spec.offline && Owners.listening(control)) {
+                        // It may have come up just now, so one fresh try
+                        if (attempt == 0) continue;
+                        return takesNoMore(gameDir);
+                    }
                     return offlineOrFail(spec, args, gameDir, "the game is not listening on port " + control.port);
                 } catch (IOException e) {
                     if (spec.offline || !Owners.listening(control)) {
