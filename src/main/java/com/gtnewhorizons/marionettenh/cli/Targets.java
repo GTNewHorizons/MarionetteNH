@@ -190,7 +190,7 @@ public final class Targets implements Closeable {
             }
         }
         // On two games, neither of them this target's
-        if ("compare".equals(spec.name)) return Compare.run(args, this::call);
+        if ("compare".equals(spec.name)) return Compare.run(args, this::call, this::unfreezeOnExit);
         // Reads a mod's bytecode, no game needed
         if ("side-check".equals(spec.name)) {
             try {
@@ -268,6 +268,16 @@ public final class Targets implements Closeable {
         Map<String, Object> reply = send(serverDir, spec, forward.args);
         reply.put("ranOn", serverDir.getPath());
         return reply;
+    }
+
+    /** On a connection of its own, which the server takes for this process being there. */
+    private Closeable unfreezeOnExit(String target) throws IOException {
+        Connection connection = new Connection(
+            ControlFile.read(ControlFile.location(Connection.findGameDir(dirFor(target)))));
+        Map<String, Object> reply = connection.call("unfreeze-on-hang-up", new LinkedHashMap<>(), timeoutMs);
+        if (Boolean.TRUE.equals(reply.get("ok"))) return connection;
+        connection.close();
+        throw new IOException("its Marionette is older than this one");
     }
 
     private Map<String, Object> send(File gameDir, CommandSpec spec, Map<String, Object> args)

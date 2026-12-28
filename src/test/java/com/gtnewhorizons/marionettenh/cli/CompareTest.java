@@ -38,6 +38,8 @@ class CompareTest {
     private final Server old = new Server(1, 2, 1000);
     private final Server fresh = new Server(2, 3, 1040);
     private final List<String> steps = new ArrayList<>();
+    /** Servers that would unfreeze by themselves right now. */
+    private final List<String> guards = new ArrayList<>();
     /** How slow the computer is right now. */
     private double load = 1;
 
@@ -62,6 +64,7 @@ class CompareTest {
             case "tick-unfreeze" -> server.frozen = false;
             case "tick-step" -> {
                 assertTrue(old.frozen && fresh.frozen);
+                assertTrue(guards.contains("@new"));
                 if (server.broken) return Launcher.failure("timeout", "too slow");
                 long ticks = (Long) args.get("ticks");
                 steps.add(target + " " + ticks);
@@ -84,7 +87,11 @@ class CompareTest {
         return Compare.run(
             CommandTable.get("compare")
                 .validate(raw),
-            this::call);
+            this::call,
+            target -> {
+                guards.add(target);
+                return () -> guards.remove(target);
+            });
     }
 
     @Test
@@ -109,7 +116,9 @@ class CompareTest {
         assertEquals(Collections.singletonList("ticks"), result.get("same"));
         assertEquals(3L, result.get("rounds"));
         assertEquals(
-            Collections.singletonList("Before the first round dimension 0 had 1 tileEntities on old and 2 on new"),
+            Arrays.asList(
+                "Before the first round dimension 0 had 1 tileEntities on old and 2 on new",
+                Compare.LAUNCH_NOTE),
             result.get("notes"));
     }
 
@@ -120,6 +129,7 @@ class CompareTest {
         assertEquals("timeout", error.get("code"));
         assertEquals("new", error.get("side"));
         assertTrue(!old.frozen && !fresh.frozen);
+        assertEquals(Collections.emptyList(), guards);
     }
 
     @Test

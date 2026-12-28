@@ -1,6 +1,7 @@
 package com.gtnewhorizons.marionettenh.common.world;
 
 import java.lang.reflect.Field;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -8,6 +9,7 @@ import net.minecraft.server.MinecraftServer;
 
 import com.gtnewhorizons.marionettenh.common.Reflect;
 import com.gtnewhorizons.marionettenh.network.CommandException;
+import com.gtnewhorizons.marionettenh.network.ControlServer;
 
 /**
  * Stops a dedicated server between two ticks. It has no pause menu to borrow, so its thread waits at the start of a
@@ -75,6 +77,12 @@ public final class TickFreeze {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("frozen", Boolean.FALSE);
         return out;
+    }
+
+    /** Ties a freeze to the connection this comes in on. */
+    public static Object unfreezeOnHangUp(Map<String, Object> args) {
+        ControlServer.whenCallerHangsUp(() -> frozen = false);
+        return Collections.emptyMap();
     }
 
     public static Object step(Map<String, Object> args) {

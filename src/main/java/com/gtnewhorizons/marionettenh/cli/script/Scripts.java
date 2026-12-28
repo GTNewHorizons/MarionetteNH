@@ -33,11 +33,14 @@ public final class Scripts {
 
     public static Map<String, Object> run(File gameDir, Map<String, Object> args, Game game)
         throws IOException, InterruptedException {
-        ControlFile control = ControlFile.location(gameDir)
-            .isFile() ? ControlFile.read(ControlFile.location(gameDir)) : null;
-        // Says why it isn't running
-        if (control == null) return game.run(args);
-        try (Connection connection = new Connection(control)) {
+        Connection opened;
+        try {
+            opened = new Connection(ControlFile.read(ControlFile.location(gameDir)));
+        } catch (IOException | RuntimeException e) {
+            // Not running, or crashed and left its control file. This says which, as for any other command
+            return game.run(args);
+        }
+        try (Connection connection = opened) {
             Map<?, ?> hello = result(connection.call("hello", new LinkedHashMap<>(), TIMEOUT_MS));
             ScriptSource source;
             try {

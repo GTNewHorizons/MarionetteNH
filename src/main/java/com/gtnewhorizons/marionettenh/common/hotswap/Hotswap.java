@@ -34,6 +34,7 @@ import net.minecraft.launchwrapper.LaunchClassLoader;
 
 import com.gtnewhorizons.marionettenh.agent.Agent;
 import com.gtnewhorizons.marionettenh.common.command.CommonCommands;
+import com.gtnewhorizons.marionettenh.common.script.ClassFiles;
 import com.gtnewhorizons.marionettenh.network.CommandException;
 
 /**
@@ -213,6 +214,7 @@ public final class Hotswap {
             }
         }
 
+        if (!dryRun) ClassFiles.forgetPackages();
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("dryRun", dryRun);
         List<Object> sourceRows = new ArrayList<>();

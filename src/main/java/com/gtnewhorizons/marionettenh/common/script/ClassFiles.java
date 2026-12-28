@@ -44,6 +44,11 @@ public final class ClassFiles {
 
     private ClassFiles() {}
 
+    /** After a hotswap, which can add classes. */
+    public static synchronized void forgetPackages() {
+        packages = null;
+    }
+
     /** The names in a package, or one class in Base64, null when this side can't load it. */
     public static synchronized Object run(Map<String, Object> args) {
         ClassLoader loader = ClassFiles.class.getClassLoader();

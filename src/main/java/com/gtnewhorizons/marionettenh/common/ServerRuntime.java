@@ -79,6 +79,7 @@ public final class ServerRuntime {
         server.setOffThread("hold", Holds::run);
         server.setStuck(Holds::held);
         setScriptCommands(server);
+        server.setUnlisted("unfreeze-on-hang-up", TickFreeze::unfreezeOnHangUp);
     }
 
     /** What the CLI's compiler asks for, the same on both sides. */

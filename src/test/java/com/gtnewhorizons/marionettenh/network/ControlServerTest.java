@@ -25,6 +25,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import com.gtnewhorizons.marionettenh.cli.Connection;
 import com.gtnewhorizons.marionettenh.network.Dispatcher.Handler;
 import com.gtnewhorizons.marionettenh.network.Dispatcher.Phase;
 import com.gtnewhorizons.marionettenh.session.ControlFile;
@@ -100,6 +101,24 @@ class ControlServerTest {
         pumping = false;
         pump.join();
         server.stop();
+    }
+
+    @Test
+    void whatACallerHeldIsLetGoWhenItsConnectionEnds() throws Exception {
+        java.util.concurrent.CountDownLatch released = new java.util.concurrent.CountDownLatch(1);
+        server.setUnlisted("hold-it", args -> {
+            ControlServer.whenCallerHangsUp(released::countDown);
+            return Collections.emptyMap();
+        });
+        try (Connection other = new Connection(control); Connection holder = new Connection(control)) {
+            assertEquals(
+                true,
+                holder.call("hold-it", new HashMap<>(), 5_000)
+                    .get("ok"));
+            other.close();
+            assertFalse(released.await(300, java.util.concurrent.TimeUnit.MILLISECONDS));
+        }
+        assertTrue(released.await(5, java.util.concurrent.TimeUnit.SECONDS));
     }
 
     @Test

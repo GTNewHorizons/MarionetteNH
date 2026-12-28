@@ -1,5 +1,7 @@
 package com.gtnewhorizons.marionettenh.cli;
 
+import java.io.Closeable;
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.util.ArrayList;
@@ -32,11 +34,19 @@ final class Compare {
         2.179, 2.160, 2.145, 2.131, 2.120, 2.110, 2.101, 2.093, 2.086, 2.080, 2.074, 2.069, 2.064, 2.060, 2.056, 2.052,
         2.048, 2.045, 2.042 };
     private static final double T_MANY = 1.96;
+    static final String LAUNCH_NOTE = "percentLow to percentHigh is only about these two launches. The same server"
+        + " launched twice can differ by up to 10 percent, so relaunch both to confirm a small difference";
 
     /** Runs a command on one of the two servers. */
     interface Caller {
 
         Map<String, Object> call(String target, CommandSpec spec, Map<String, Object> args) throws InterruptedException;
+    }
+
+    /** Has a server unfreeze by itself once what this returns is closed, or this process is gone. */
+    interface Guard {
+
+        Closeable unfreezeOnExit(String target) throws IOException;
     }
 
     /** A command failed on one side, which ends the comparison with that reply. */
@@ -63,7 +73,8 @@ final class Compare {
         final String name;
         final String target;
         final List<Map<String, Double>> rounds = new ArrayList<>();
-        boolean froze;
+        /** Null when it was frozen already, and stays so. */
+        Closeable guard;
 
         Side(String name, String target) {
             this.name = name;
@@ -72,18 +83,20 @@ final class Compare {
     }
 
     private final Caller caller;
+    private final Guard guard;
     private final Side old;
     private final Side fresh;
     private final List<Object> notes = new ArrayList<>();
     private final Set<String> noted = new HashSet<>();
 
-    private Compare(Caller caller, String old, String fresh) {
+    private Compare(Caller caller, Guard guard, String old, String fresh) {
         this.caller = caller;
+        this.guard = guard;
         this.old = new Side("old", old);
         this.fresh = new Side("new", fresh);
     }
 
-    static Map<String, Object> run(Map<String, Object> args, Caller caller) throws InterruptedException {
+    static Map<String, Object> run(Map<String, Object> args, Caller caller, Guard guard) throws InterruptedException {
         List<String> tokens = Main.tokenize((String) args.get("command"));
         CommandSpec spec = tokens.isEmpty() ? null : CommandTable.get(tokens.remove(0));
         if (spec == null) return Launcher.failure("bad_args", "command takes one of Marionette's commands");
@@ -103,7 +116,7 @@ final class Compare {
         } catch (ArgException e) {
             return Launcher.failure("bad_args", "in command: " + e.getMessage());
         }
-        Compare compare = new Compare(caller, (String) args.get("old"), (String) args.get("new"));
+        Compare compare = new Compare(caller, guard, (String) args.get("old"), (String) args.get("new"));
         try {
             return compare.measure(spec, commandArgs, paths, args);
         } catch (FailedException e) {
@@ -168,7 +181,8 @@ final class Compare {
         noteWorlds("After the last round");
 
         Map<String, Object> out = new LinkedHashMap<>();
-        if (!notes.isEmpty()) out.put("notes", notes);
+        notes.add(LAUNCH_NOTE);
+        out.put("notes", notes);
         out.put("rounds", (long) counted);
         out.put("seconds", round(seconds(started), 1));
         addNumbers(out, Boolean.TRUE.equals(args.get("values")));
@@ -203,15 +217,25 @@ final class Compare {
     private void freeze(Side side, Map<?, ?> hello) throws FailedException, InterruptedException {
         if (Boolean.TRUE.equals(hello.get("frozen"))) return;
         call(side, "tick-freeze");
-        side.froze = true;
+        try {
+            side.guard = guard.unfreezeOnExit(side.target);
+        } catch (IOException e) {
+            side.guard = () -> {};
+            notes.add(side.name + " stays frozen if this gets killed: " + e.getMessage());
+        }
     }
 
     /** Leaves each server running or frozen as it was. */
     private void release() throws InterruptedException {
         for (Side side : Arrays.asList(old, fresh)) {
-            if (!side.froze) continue;
+            if (side.guard == null) continue;
             CommandSpec unfreeze = CommandTable.get("tick-unfreeze");
             caller.call(side.target, unfreeze, unfreeze.validate(new LinkedHashMap<>()));
+            try {
+                side.guard.close();
+            } catch (IOException e) {
+                // Closed either way
+            }
         }
     }
 

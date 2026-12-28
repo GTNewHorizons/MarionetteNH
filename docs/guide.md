@@ -180,8 +180,8 @@ bin/marionette run --file StoneStays.java --args "dim=0"
 - `check` and `checkEquals` carry on after a miss, and the command fails at the end with `check_failed`.
 - `time` gives nanoseconds and bytes allocated per call. `sample` adds a measurement of your own.
 - `get`, `set` and `call` reach private members.
-- A script runs on the server thread, and nothing else happens there until it's done. `runTicks` runs whole ticks back to
-  back. `--thread client` is the same for the client.
+- A script runs on the server thread, and the world waits until it's done. `runTicks` runs whole ticks back to back, and
+  other commands can run between those. `--thread client` is the same for the client.
 - `--thread own` lets the game carry on. `waitTicks` and `waitFrames` wait for it, and anything that touches the game goes
   in `onServer(() -> ...)` or `onClient(() -> ...)`.
 - `--timeout` can only stop a script that calls `runTicks`, `time`, a wait or `checkTime`. A loop without any of them

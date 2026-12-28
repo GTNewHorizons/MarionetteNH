@@ -12,6 +12,7 @@ import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -84,6 +85,9 @@ public final class ControlServer {
     public void setOffThread(String command, Dispatcher.Handler handler) {
         offThread.put(command, handler);
     }
+
+    /** Each connection has a thread of its own. */
+    private static final ThreadLocal<List<Runnable>> onHangUp = ThreadLocal.withInitial(ArrayList::new);
 
     /** Commands for the CLI's own use, answered on the socket thread and in no list or help. */
     private final Map<String, Dispatcher.Handler> unlisted = new HashMap<>();
@@ -192,7 +196,19 @@ public final class ControlServer {
             // a client going away mid-reply is normal
         } finally {
             connections.decrementAndGet();
+            List<Runnable> actions = onHangUp.get();
+            onHangUp.remove();
+            for (Runnable action : actions) action.run();
         }
+    }
+
+    /**
+     * Runs something once the caller's connection ends, however it ends, so a killed CLI leaves nothing held. For
+     * handlers on the socket thread.
+     */
+    public static void whenCallerHangsUp(Runnable action) {
+        onHangUp.get()
+            .add(action);
     }
 
     /** Reads one line without trusting its length. Anything over the limit drops the connection. */
