@@ -62,6 +62,7 @@ what to do next. `marionette help` lists them all.
 | ME networks | `ae-network` what's stored and what a crafting CPU waits for, `ae-pattern`, `ae-craft --wait` |
 | OpenComputers | `oc-run` a Lua script on a real computer and get its output back, `oc-screen` to read, type and touch |
 | Races and lag | `hold` a thread at a method while the rest runs, `net-lag`, `drop-connection` |
+| Compare | `compare` two servers, for whether a build or a setting makes a difference |
 | Time | freeze, step, or run a test area at many times the speed |
 | Your own code | `run` any Java inside the game, for whatever has no command: loops, custom checks, timing one call |
 | Code | `hotswap` a changed method in seconds, `side-check` for client code on a server, `link-scan` jars before a launch, `perf` and `profile` |

@@ -2485,6 +2485,29 @@ Returns: mode, path to the file (folded stacks for wall, .jfr for cpu), samples,
 marionette profile --seconds 20
 ```
 
+### `compare`
+
+Run one command on two servers in turns and compare every number in the replies. For whether a build, a config or a JVM flag makes a difference. Both are frozen, so one stands still while the other works, and the one that's behind is stepped until both worlds are on the same tick. Give both a copy of the same world and the same things to load. Two launches of the same server can differ by up to 10 percent on a big base, so relaunch and compare again before trusting a small change.
+
+MCP tool: `compare`
+
+Answered by the CLI itself, no running game needed.
+
+| Argument | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `--old` | string | yes |  | The server to compare with, as a game folder or @server. |
+| `--new` | string | yes |  | The server that has the change, the same way. |
+| `--command` | string | yes |  | What to run, written as a line in a session. tick-step times ticks, run times whatever a script does, --fields keeps only some of the numbers. |
+| `--rounds` | integer | no | `10` | How many times each runs it, after one round that doesn't count. |
+| `--timeout` | number | no | `100` | Stop after this many seconds with the rounds done by then, at least three. |
+| `--values` | boolean | no | `false` | Also list each number's value in every round. |
+
+Returns: changes, for each number that differed: old and new (medians), percent (how much higher new is, over pairs of rounds) and percentLow to percentHigh, its 95% interval. With 0 inside it the rounds don't show a difference. difference in place of percent for numbers that aren't all above zero. A list of numbers counts as its mean. Also same (numbers that never differed), notInEveryReply, rounds and notes on what isn't alike between the two.
+
+```bash
+marionette compare --old run/old --new run/new --command 'tick-step --ticks 200' --fields changes.ms
+```
+
 ## Render
 
 ### `render-list`

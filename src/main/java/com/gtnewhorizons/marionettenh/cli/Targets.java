@@ -189,6 +189,8 @@ public final class Targets implements Closeable {
                 return Launcher.failure("internal", String.valueOf(e));
             }
         }
+        // On two games, neither of them this target's
+        if ("compare".equals(spec.name)) return Compare.run(args, this::call);
         // Reads a mod's bytecode, no game needed
         if ("side-check".equals(spec.name)) {
             try {

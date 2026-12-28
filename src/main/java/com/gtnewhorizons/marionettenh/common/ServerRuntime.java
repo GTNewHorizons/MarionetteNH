@@ -172,6 +172,7 @@ public final class ServerRuntime {
         if (server != null) out.put("serverPort", (long) server.getPort());
         long lastPump = dispatcher.lastPumpMs();
         out.put("serverThreadRunning", lastPump != 0);
+        out.put("hotswap", Hotswap.status());
         out.put("frozen", TickFreeze.frozen());
         long age = lastPump == 0 ? -1 : System.currentTimeMillis() - lastPump;
         out.put("lastTickMsAgo", age);
