@@ -79,7 +79,8 @@ public final class TickWarp {
             windowStart = now;
             windowTicks = 0;
         }
-        if (inWarp || speed == 1) return;
+        // A step is exactly the ticks it was asked for
+        if (inWarp || speed == 1 || TickFreeze.frozen()) return;
         MinecraftServer server = MinecraftServer.getServer();
         if (server == null || !server.isServerRunning()) return;
         if (server != warpedServer) {

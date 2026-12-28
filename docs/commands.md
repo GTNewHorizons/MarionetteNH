@@ -991,11 +991,13 @@ marionette input-lock --off
 
 ### `tick-freeze`
 
-Stop the world in singleplayer. GUIs and rendering keep running.
+Stop the world, in singleplayer or on a dedicated server. In singleplayer GUIs and rendering keep running. A server still answers commands, but players on it lose their connection after 20 seconds. Waits for ticks or a changing value only time out meanwhile.
 
 MCP tool: `tick_freeze`
 
-Returns: frozen:true and the world time it stopped at.
+Also works on a dedicated server.
+
+Returns: frozen:true and the world time it stopped at. A warning when players are on the server.
 
 ```bash
 marionette tick-freeze
@@ -1003,9 +1005,11 @@ marionette tick-freeze
 
 ### `tick-unfreeze`
 
-Let the world run again.
+Let the world run again. A dedicated server first catches up on up to two seconds of ticks, as after any lag.
 
 MCP tool: `tick_unfreeze`
+
+Also works on a dedicated server.
 
 Returns: frozen:false.
 
@@ -1015,12 +1019,14 @@ While frozen, run exactly N ticks and stop again.
 
 MCP tool: `tick_step`
 
+Also works on a dedicated server.
+
 | Argument | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `--ticks` | integer | no | `1` | Ticks to run. |
 | `--timeout` | number | no | `30` | Give up after this many seconds. |
 
-Returns: The integrated server's world time before and after.
+Returns: ticks and the server's world time before and after. A dedicated server runs them back to back and adds ms, how long they took.
 
 ```bash
 marionette tick-step --ticks 20

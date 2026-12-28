@@ -137,10 +137,14 @@ already warm for the JIT.
 
 ## Tick freeze
 
-`tick-freeze` is the same thing the pause menu does. The client gets the game's paused flag set at the start of each
+In singleplayer `tick-freeze` is the same thing the pause menu does. The client gets the game's paused flag set at the start of each
 tick, and the integrated server thread parks at the start of its tick. GUIs and rendering keep going. The server also
 stops processing packets, so a slot click while frozen shows up on the client but only lands on the server at the next
 step or unfreeze, same as clicking while paused.
+
+A dedicated server has no pause, so `TickFreeze` holds its thread at the start of a tick and runs commands from there.
+`tick-step` calls the server's own `tick()` in that loop, so the ticks run back to back and it's exactly as many as
+asked for. Vanilla makes up for lost time after an unfreeze, and `TickFreeze` keeps that to two seconds.
 
 ## Full pack
 

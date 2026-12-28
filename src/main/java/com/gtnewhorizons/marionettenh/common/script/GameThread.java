@@ -8,6 +8,7 @@ import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
+import com.gtnewhorizons.marionettenh.common.world.TickFreeze;
 import com.gtnewhorizons.marionettenh.network.CommandException;
 
 /** One of the game's own threads, for a script on a thread of its own to run code on and wait for. */
@@ -76,7 +77,13 @@ public final class GameThread {
             if (left <= 0) {
                 throw new CommandException(
                     "timeout",
-                    "the " + name + " thread still had " + (target - passes) + " of " + count + " to go");
+                    "the " + name
+                        + " thread still had "
+                        + (target - passes)
+                        + " of "
+                        + count
+                        + " to go"
+                        + (this == SERVER && TickFreeze.frozen() ? ", " + TickFreeze.HINT : ""));
             }
             wait(left);
         }

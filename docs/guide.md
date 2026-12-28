@@ -188,6 +188,21 @@ bin/marionette run --file StoneStays.java --args "dim=0"
   hangs the game.
 - Keep a project's scripts in its `marionette` folder and `--file` finds them by name.
 
+## Stopping time
+
+`tick-freeze` stops the world and `tick-step --ticks 20` lets exactly that many ticks through, in singleplayer and on a
+dedicated server. Commands still work in between, so a machine can be set up, stepped and read with nothing else moving:
+
+```bash
+bin/marionette @server tick-freeze
+bin/marionette @server tick-step --ticks 100
+bin/marionette @server tick-unfreeze
+```
+
+A client playing on a server on the same machine passes these on to it. Players lose their connection after 20 seconds
+of a frozen server, and its console waits as well. Two servers with the same world stay on the same tick this way, for
+comparing them.
+
 ## Chunks
 
 `chunk --x --z` says whether the chunk at those block coordinates is loaded and what keeps it that way: players,

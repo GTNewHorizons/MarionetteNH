@@ -131,9 +131,13 @@ public abstract class Script {
         long[] nanos = new long[count];
         for (int i = 0; i < count; i++) {
             checkTime();
+            int before = server().getTickCounter();
             long start = System.nanoTime();
             server().tick();
             nanos[i] = System.nanoTime() - start;
+            if (server().getTickCounter() == before) {
+                throw new IllegalStateException("this world is paused or frozen, so runTicks can't run it");
+            }
         }
         return nanos;
     }

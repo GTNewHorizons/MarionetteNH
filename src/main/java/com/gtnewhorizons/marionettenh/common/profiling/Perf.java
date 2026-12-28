@@ -37,6 +37,7 @@ public final class Perf implements Deferred {
         : MinecraftServer.getServer()
             .getTickCounter();
     private long last;
+    private int lastTick;
 
     public Perf(double seconds, Phase framePhase, World world) {
         this.framePhase = framePhase;
@@ -48,8 +49,15 @@ public final class Perf implements Deferred {
     public Object poll(Phase phase) {
         if (phase != framePhase) return null;
         long now = System.nanoTime();
-        if (last != 0) frames.add(now - last);
-        last = now;
+        // A frozen server still polls this, without a tick in between
+        int tick = framePhase == Phase.RENDER_END ? lastTick + 1
+            : MinecraftServer.getServer()
+                .getTickCounter();
+        if (tick != lastTick) {
+            if (last != 0) frames.add(now - last);
+            last = now;
+            lastTick = tick;
+        }
         return now < endNanos ? null : result(now);
     }
 

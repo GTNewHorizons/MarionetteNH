@@ -33,6 +33,7 @@ public final class Freeze {
 
     /** What to tell the caller about a frozen dimension, or null when it's ticking. */
     public static String hint(World world) {
+        if (TickFreeze.frozen()) return TickFreeze.HINT;
         return frozen(world) ? String.format(HINT, world.provider.dimensionId) : null;
     }
 
