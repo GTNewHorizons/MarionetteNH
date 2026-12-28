@@ -41,6 +41,7 @@ class ControlServerTest {
     private ControlFile control;
     private volatile boolean pumping = true;
     private final java.util.concurrent.CountDownLatch waitCancelled = new java.util.concurrent.CountDownLatch(1);
+    private final java.util.concurrent.CountDownLatch loopStopped = new java.util.concurrent.CountDownLatch(1);
     private volatile Thread commandThread;
     private Thread pump;
     private final IdleTimer idle = new IdleTimer(-1);
@@ -70,6 +71,15 @@ class ControlServerTest {
                     waitCancelled.countDown();
                 }
             };
+        });
+        handlers.put("mods", args -> {
+            long giveUp = System.currentTimeMillis() + 10_000;
+            while (!Dispatcher.callerGone()) {
+                if (System.currentTimeMillis() > giveUp) throw new AssertionError("never told");
+                Thread.sleep(5);
+            }
+            loopStopped.countDown();
+            return null;
         });
         handlers.put("events", args -> Collections.singletonMap("events", Collections.emptyList()));
         handlers.put("world", args -> {
@@ -198,21 +208,27 @@ class ControlServerTest {
     }
 
     @Test
-    void aCallerThatHangsUpCancelsItsWait() throws Exception {
+    void aCallerThatHangsUpStopsWhatItAskedFor() throws Exception {
+        Map<String, Object> wait = new LinkedHashMap<>();
+        wait.put("ticks", 100000L);
+        wait.put("timeout", 60L);
+        // Released within a hang-up check or two, not when the 60s run out
+        hangUpDuring("wait-for", wait);
+        assertTrue(waitCancelled.await(5, java.util.concurrent.TimeUnit.SECONDS), "the wait was cancelled");
+        hangUpDuring("mods", new LinkedHashMap<>());
+        assertTrue(loopStopped.await(5, java.util.concurrent.TimeUnit.SECONDS), "the handler's loop could tell");
+    }
+
+    private void hangUpDuring(String command, Map<String, Object> args) throws Exception {
         Client client = new Client();
         Map<String, Object> request = new LinkedHashMap<>();
         request.put("id", 1L);
         request.put("token", control.token);
-        request.put("cmd", "wait-for");
-        Map<String, Object> args = new LinkedHashMap<>();
-        args.put("ticks", 100000L);
-        args.put("timeout", 60L);
+        request.put("cmd", command);
         request.put("args", args);
         client.send(Json.write(request));
         Thread.sleep(100);
         client.close();
-        // Released within a hang-up check or two, not when the 60s run out
-        assertTrue(waitCancelled.await(5, java.util.concurrent.TimeUnit.SECONDS), "the wait was cancelled");
     }
 
     @Test

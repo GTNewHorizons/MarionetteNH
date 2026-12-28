@@ -17,6 +17,7 @@ import net.minecraft.world.WorldServer;
 
 import com.gtnewhorizons.marionettenh.common.Reflect;
 import com.gtnewhorizons.marionettenh.network.CommandException;
+import com.gtnewhorizons.marionettenh.network.Dispatcher;
 
 /**
  * What a script for the run command extends. It can use any class of the game directly, and what's here is for the
@@ -198,9 +199,12 @@ public abstract class Script {
         return new long[] { nanos, allocated < 0 ? -1 : Allocation.bytes() - allocated };
     }
 
-    /** Stops the script once its --timeout is over. For long loops, since nothing else can stop one. */
+    /**
+     * Stops the script once its --timeout is over or the caller is gone. For long loops, since nothing else can stop
+     * one.
+     */
     public final void checkTime() {
-        if (cancelled) throw new CommandException("cancelled", "the caller hung up");
+        if (cancelled || Dispatcher.callerGone()) throw new CommandException("cancelled", "the caller hung up");
         if (System.currentTimeMillis() > deadlineMs) {
             throw new CommandException("timeout", "the script ran out of time, --timeout gives it more");
         }

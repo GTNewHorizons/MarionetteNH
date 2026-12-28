@@ -10,6 +10,7 @@ import net.minecraft.server.MinecraftServer;
 import com.gtnewhorizons.marionettenh.common.Reflect;
 import com.gtnewhorizons.marionettenh.network.CommandException;
 import com.gtnewhorizons.marionettenh.network.ControlServer;
+import com.gtnewhorizons.marionettenh.network.Dispatcher;
 
 /**
  * Stops a dedicated server between two ticks. It has no pause menu to borrow, so its thread waits at the start of a
@@ -93,6 +94,7 @@ public final class TickFreeze {
         long started = System.nanoTime();
         double limitMs = ((Number) args.get("timeout")).doubleValue() * 1000;
         for (int done = 0; done < ticks; done++) {
+            if (Dispatcher.callerGone()) throw new CommandException("cancelled", "the caller hung up");
             if ((System.nanoTime() - started) / 1e6 > limitMs) {
                 throw new CommandException("timeout", "only " + done + " of " + ticks + " ticks ran in time");
             }

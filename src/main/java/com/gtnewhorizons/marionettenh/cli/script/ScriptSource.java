@@ -23,6 +23,9 @@ final class ScriptSource {
     private static final String SUFFIX = ".java";
     private static final String CODE_NAME = "Code";
     private static final Pattern IMPORT = Pattern.compile("\\G\\s*import\\s[^;]+;");
+    /** Where a ; doesn't end a statement: "a;b", ';' and // a; b */
+    private static final Pattern TEXT_OR_COMMENT = Pattern.compile(
+        "\"\"\"[\\s\\S]*?\"\"\"|\"[^\"\\\\]*(?:\\\\.[^\"\\\\]*)*\"|'[^'\\\\]*(?:\\\\.[^'\\\\]*)*'|//.*|/\\*[\\s\\S]*?\\*/");
     private static final String[] IMPORTS = { SCRIPT_CLASS, "java.util.*", "net.minecraft.block.Block",
         "net.minecraft.entity.*", "net.minecraft.entity.player.*", "net.minecraft.init.*", "net.minecraft.item.*",
         "net.minecraft.nbt.*", "net.minecraft.server.MinecraftServer", "net.minecraft.tileentity.*",
@@ -53,8 +56,10 @@ final class ScriptSource {
         String body = code.substring(bodyStart);
         out.append(code, 0, bodyStart)
             .append(" public class " + CODE_NAME + " extends Script { public Object run() throws Throwable { ");
-        if (body.indexOf(';') < 0 && !body.trim()
-            .endsWith("}")) out.append("return ")
+        if (TEXT_OR_COMMENT.matcher(body)
+            .replaceAll("")
+            .indexOf(';') < 0)
+            out.append("return ")
                 .append(body)
                 .append("\n; }}");
         // javac takes code after an if for reachable, so the body can end in a return of its own or not

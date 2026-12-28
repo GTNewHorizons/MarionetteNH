@@ -70,6 +70,9 @@ public final class Dispatcher {
         }
     }
 
+    /** The job whose handler is running on this thread. */
+    private static final ThreadLocal<Job> RUNNING = new ThreadLocal<>();
+
     private final Map<String, Handler> handlers;
     private final ConcurrentLinkedQueue<Job> inbox = new ConcurrentLinkedQueue<>();
     private final List<Job> active = new ArrayList<>();
@@ -147,6 +150,9 @@ public final class Dispatcher {
                     job.spec.name + " needs a client, this is a dedicated server"));
             return;
         }
+        // A handler that runs ticks pumps, which can start other jobs inside this one
+        Job outer = RUNNING.get();
+        RUNNING.set(job);
         try {
             if (watchdog != null) job.troubleMark = watchdog.mark();
             Object result = handler.run(job.args);
@@ -158,7 +164,16 @@ public final class Dispatcher {
             }
         } catch (Throwable t) {
             job.future.completeExceptionally(plain(t));
+        } finally {
+            if (outer == null) RUNNING.remove();
+            else RUNNING.set(outer);
         }
+    }
+
+    /** Whether nobody waits for the handler running on this thread any more. For one with a long loop to stop. */
+    public static boolean callerGone() {
+        Job job = RUNNING.get();
+        return job != null && job.future.isDone();
     }
 
     /** What the caller got wrong, rather than an internal error with a stack trace. */

@@ -10,6 +10,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -66,6 +67,8 @@ public class ScriptTest {
     @Test
     void codeIsAnExpressionOrStatementsWithOrWithoutAReturn() throws Exception {
         assertEquals(3, run("1 + 2 // three", null).get("value"));
+        assertEquals(Arrays.asList(1, 2), run("new int[]{1,2}", null).get("value"));
+        assertEquals(4, run("\"a;\\\"b\".length() + (';' - ';') /* c; */ // d; e", null).get("value"));
         assertEquals(Collections.singletonList(1), run("return new int[] { 1 };", null).get("value"));
         assertNull(run("print(arg(\"top\", 1) + arg(\"dim\", 0));", "top=5 dim=-1").get("value"));
         assertNull(run("while (true) { break; }", null).get("value"));
