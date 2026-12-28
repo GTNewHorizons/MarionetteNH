@@ -22,6 +22,9 @@ import com.gtnewhorizons.marionettenh.common.command.ServerCommands;
 import com.gtnewhorizons.marionettenh.common.debug.Holds;
 import com.gtnewhorizons.marionettenh.common.hotswap.Hotswap;
 import com.gtnewhorizons.marionettenh.common.inspect.PeekWait;
+import com.gtnewhorizons.marionettenh.common.script.ClassFiles;
+import com.gtnewhorizons.marionettenh.common.script.GameThread;
+import com.gtnewhorizons.marionettenh.common.script.ScriptRunner;
 import com.gtnewhorizons.marionettenh.common.world.Freeze;
 import com.gtnewhorizons.marionettenh.common.world.PlayerInfo;
 import com.gtnewhorizons.marionettenh.log.LogReader;
@@ -72,6 +75,13 @@ public final class ServerRuntime {
         server.setIdleTimer(idle);
         server.setOffThread("hold", Holds::run);
         server.setStuck(Holds::held);
+        setScriptCommands(server);
+    }
+
+    /** What the CLI's compiler asks for, the same on both sides. */
+    public static void setScriptCommands(ControlServer server) {
+        server.setUnlisted("class-files", ClassFiles::run);
+        server.setUnlisted("store-script", ScriptRunner::store);
     }
 
     /** Everything a dedicated server answers. The table's onDedicated flags are tested against this. */
@@ -179,7 +189,9 @@ public final class ServerRuntime {
             return;
         }
         ticks++;
+        GameThread.SERVER.passed();
         pump(Phase.CLIENT_END);
+        GameThread.SERVER.runQueued();
         try {
             closeWhenIdle();
         } catch (Throwable t) {

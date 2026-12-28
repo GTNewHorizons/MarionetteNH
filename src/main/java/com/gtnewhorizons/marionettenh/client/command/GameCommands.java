@@ -11,6 +11,7 @@ import com.gtnewhorizons.marionettenh.common.ServerRuntime;
 import com.gtnewhorizons.marionettenh.common.command.CommonCommands;
 import com.gtnewhorizons.marionettenh.common.command.ServerCommands;
 import com.gtnewhorizons.marionettenh.common.inspect.LiveArgs;
+import com.gtnewhorizons.marionettenh.common.script.ScriptRunner;
 import com.gtnewhorizons.marionettenh.compat.angelica.AngelicaF3;
 import com.gtnewhorizons.marionettenh.log.LogReader;
 import com.gtnewhorizons.marionettenh.log.WaitGuard;
@@ -120,11 +121,21 @@ public final class GameCommands extends ClientCommands {
         h.put("tp", server::teleport);
         h.put("weather", server::weather);
         h.put("tick-warp", args -> server("tick-warp", args));
+        h.put("run", this::run);
         h.put("use-item", args -> server("use-item", args));
         h.put("render-list", render::renderList);
         h.put("f3", AngelicaF3::run);
         h.put("capture-frame", render::captureFrame);
         return h;
+    }
+
+    /** Scripts for the client's thread or their own run right here, so they also work with no world open. */
+    private Object run(Map<String, Object> args) {
+        return switch ((String) args.get("thread")) {
+            case "own" -> ScriptRunner.runOnOwnThread(args);
+            case "client" -> ScriptRunner.runHere(args);
+            default -> server("run", args);
+        };
     }
 
     /** With --sync, runs sync after the command and adds to its reply how that went and any new problem logged. */

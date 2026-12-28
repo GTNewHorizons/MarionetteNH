@@ -13,6 +13,7 @@ import java.util.Map;
 
 import com.gtnewhorizons.marionettenh.cli.analysis.SideCheck;
 import com.gtnewhorizons.marionettenh.cli.launch.Launcher;
+import com.gtnewhorizons.marionettenh.cli.script.Scripts;
 import com.gtnewhorizons.marionettenh.command.ArgSpec;
 import com.gtnewhorizons.marionettenh.command.CommandSpec;
 import com.gtnewhorizons.marionettenh.command.CommandTable;
@@ -229,7 +230,7 @@ public final class Targets implements Closeable {
             }
             if ("hotswap".equals(spec.name)) return hotswap(gameDir, spec, args);
             if ("hold".equals(spec.name)) return hold(gameDir, spec, args);
-            Map<String, Object> reply = callGame(gameDir, spec, args);
+            Map<String, Object> reply = send(gameDir, spec, args);
             ServerForward forward = ServerForward.take(reply);
             if (forward != null) {
                 Map<String, Object> fromServer = onItsServer(spec, forward, reply);
@@ -262,9 +263,15 @@ public final class Targets implements Closeable {
         }
         Map<String, Object> refused = Owners.check(serverDir, caller, takeOver, spec.name);
         if (refused != null) return refused;
-        Map<String, Object> reply = callGame(serverDir, spec, forward.args);
+        Map<String, Object> reply = send(serverDir, spec, forward.args);
         reply.put("ranOn", serverDir.getPath());
         return reply;
+    }
+
+    private Map<String, Object> send(File gameDir, CommandSpec spec, Map<String, Object> args)
+        throws IOException, InterruptedException {
+        if ("run".equals(spec.name)) return Scripts.run(gameDir, args, sent -> callGame(gameDir, spec, sent));
+        return callGame(gameDir, spec, args);
     }
 
     /** What asking the game where it is may need, at least. */

@@ -2310,6 +2310,32 @@ Returns: missing, the count, and byJar, each referring jar with what it can't li
 marionette link-scan --dir run/fullpack/Client --inject ../GT5-Unofficial/build/libs/gregtech-5.09.55.38.jar
 ```
 
+### `run`
+
+Run Java of your own inside the game. For whatever no other command does: read or change anything, test something in a loop, time a piece of code. It's compiled against the classes the running game has, mixins included, with the names GTNH's sources use, on a pack as well. The same script again starts at once.
+
+MCP tool: `run`
+
+Also works on a dedicated server.
+
+| Argument | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `--code` | string | no |  | An expression whose value to return, or statements that may return one. The common vanilla and Forge packages are imported, start with imports of your own for others. |
+| `--file` | string | no |  | A .java file with a class of the same name that extends com.gtnewhorizons.marionettenh.common.script.Script. A bare name is looked for in the current folder's marionette folder. |
+| `--args` | string | no |  | What the script reads with arg(), such as "dim=180 top=5". |
+| `--thread` | server \| client \| own | no | `server` | Where it runs. server and client are the game's own threads, which wait for it, so nothing changes meanwhile unless the script calls runTicks. own lets the game run, for scripts that wait for ticks or frames and touch the game through onServer and onClient. |
+| `--timeout` | number | no | `60` | Give up after this many seconds. It can't stop a loop that never calls checkTime, which hangs the thread it runs on. |
+| `--key` | string | no |  | Which compiled script to run. The CLI fills it in by itself. |
+
+Give exactly one of `code`, `file`.
+
+Returns: value (what the script returned), printed, checks, samples (from time and sample: median, mean, min, p95, max), ms, and compileSeconds when it had to be compiled. Fails with compile_failed and the errors by line, script_failed and the trace, or check_failed.
+
+```bash
+marionette run --code 'world(0).loadedTileEntityList.size()'
+marionette run --file MyTest.java --args 'dim=0 top=5'
+```
+
 ### `side-check`
 
 Find code that can run on a dedicated server but uses something client only. A server strips every @SideOnly(CLIENT) method and field as a class loads and won't load a @SideOnly(CLIENT) class, so that line throws NoSuchMethodError, NoSuchFieldError or NoClassDefFoundError the first time it runs there. Singleplayer strips nothing, so no singleplayer test catches it. Reads the mod's bytecode offline, no game needed. Code counts as client only, and isn't checked, when the method, its class or a class it's nested in is @SideOnly(CLIENT), it's a lambda, local class or other synthetic code only used from such code, or (unless --strict) its class extends a client only class or Forge's client API, it's the @SidedProxy client class, it overrides a @SideOnly(CLIENT) method, it takes a client only type, or its class is only ever used from client only code. Code that only runs on the client by convention (a tooltip helper, GT's getTexture) still shows up, see --assume. With --diff, calls from a changed method into the mod's own methods are followed three deep, so a helper doing it shows up with via.

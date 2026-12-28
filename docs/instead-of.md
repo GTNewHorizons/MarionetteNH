@@ -5,6 +5,8 @@ The usual way of doing something in a GTNH dev setup, and the command that does 
 | Instead of | Use |
 | --- | --- |
 | a throwaway class to read a tile entity or field | `block`, `peek` |
+| a throwaway mod or a dozen `peek` calls for something no command does | `run --code '...'`, or `run --file` for a longer one |
+| a stopwatch around a method, or a JMH project | `time()` in a `run` script, which gives nanoseconds and bytes per call |
 | `setBlock` loops to build a test multiblock | `gt-place`, `gt-build`, `gt-machine` |
 | reading a save's NBT to see why a machine stopped | `gt-machine --check` in the loaded world |
 | powering and filling a machine by hand to test a recipe | `gt-feed --item ... --fluid ... --fix --run` |

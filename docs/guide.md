@@ -140,6 +140,54 @@ What saves the most time and wrong results in a script like that:
 - `block`, `inv` and `peek` load the chunk they look at, which can undo what a chunk test just did. `--load false`
   fails with `not_loaded` instead.
 
+## Your own code in the game
+
+`run` executes Java inside the game, for whatever has no command of its own. An expression comes back as the reply's
+`value`:
+
+```bash
+bin/marionette run --code 'world(0).loadedTileEntityList.size()'
+```
+
+Names are the ones in GTNH's sources, in a dev run and a pack alike, and any mod's classes work. Several statements work
+too, with a `return` if there's something to return. Anything longer is easier as a file:
+
+```java
+import net.minecraft.init.Blocks;
+import net.minecraft.world.WorldServer;
+
+import com.gtnewhorizons.marionettenh.common.script.Script;
+
+public class StoneStays extends Script {
+
+    @Override
+    public Object run() throws Throwable {
+        WorldServer world = world(arg("dim", 0));
+        world.setBlock(0, 200, 0, Blocks.stone);
+        runTicks(20);
+        checkEquals("stone stays", Blocks.stone, world.getBlock(0, 200, 0));
+        time("getBlock", () -> world.getBlock(0, 200, 0));
+        world.setBlockToAir(0, 200, 0);
+        return null;
+    }
+}
+```
+
+```bash
+bin/marionette run --file StoneStays.java --args "dim=0"
+```
+
+- `check` and `checkEquals` carry on after a miss, and the command fails at the end with `check_failed`.
+- `time` gives nanoseconds and bytes allocated per call. `sample` adds a measurement of your own.
+- `get`, `set` and `call` reach private members.
+- A script runs on the server thread, and nothing else happens there until it's done. `runTicks` runs whole ticks back to
+  back. `--thread client` is the same for the client.
+- `--thread own` lets the game carry on. `waitTicks` and `waitFrames` wait for it, and anything that touches the game goes
+  in `onServer(() -> ...)` or `onClient(() -> ...)`.
+- `--timeout` can only stop a script that calls `runTicks`, `time`, a wait or `checkTime`. A loop without any of them
+  hangs the game.
+- Keep a project's scripts in its `marionette` folder and `--file` finds them by name.
+
 ## Chunks
 
 `chunk --x --z` says whether the chunk at those block coordinates is loaded and what keeps it that way: players,

@@ -85,6 +85,14 @@ public final class ControlServer {
         offThread.put(command, handler);
     }
 
+    /** Commands for the CLI's own use, answered on the socket thread and in no list or help. */
+    private final Map<String, Dispatcher.Handler> unlisted = new HashMap<>();
+
+    /** Before start. */
+    public void setUnlisted(String command, Dispatcher.Handler handler) {
+        unlisted.put(command, handler);
+    }
+
     /** Before start. */
     public void setStuck(Supplier<String> stuck) {
         this.stuck = stuck;
@@ -263,6 +271,11 @@ public final class ControlServer {
             return new Reply(error(id, "unauthorized", "bad or missing token"), true);
         }
         Object cmd = request.get("cmd");
+        if (unlisted.containsKey(cmd)) {
+            Object given = request.get("args");
+            Map<String, Object> unchecked = given instanceof Map ? (Map<String, Object>) given : new LinkedHashMap<>();
+            return new Reply(offThread(id, unlisted.get(cmd), unchecked), false);
+        }
         CommandSpec spec = cmd instanceof String ? CommandTable.get((String) cmd) : null;
         if (spec == null) {
             return new Reply(error(id, "unknown_command", "unknown command: " + cmd), false);

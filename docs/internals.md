@@ -7,6 +7,7 @@ Everything is under `src/main/java/com/gtnewhorizons/marionettenh`:
 | `command` | The commands' names, arguments and help, one class per group in `command/table`. The CLI's help, both sides' argument checks, `docs/commands.md` and the MCP tools all come from it |
 | `cli` | `bin/marionette`: targets, sessions, `mcp`, `monitor`. Starting games is in `cli/launch`, `side-check` and `link-scan` in `cli/analysis` |
 | `network` | The control socket. It binds to loopback only and wants the token on every request. The port and token are in `<game>/marionette/control.json`, written fresh each launch and removed on exit |
+| `cli/script`, `common/script` | `run`'s two halves: the CLI finds and compiles scripts, the game hands out its classes, keeps the compiled scripts and runs them |
 | `client` | The game side. `client/command` has a class per kind of command, listed in `GameCommands`. `client/input` feeds and locks the mouse and keyboard, `client/render` is RenderDoc and `render-list`, `client/video` the recorder |
 | `common` | What also runs on a dedicated server: `command` (listed in `ServerCommands`), `world`, `inspect` (peek, poke, watch, record), `network` (packets), `profiling`, `hotswap` and `data` (dumps, SQLite) |
 | `compat` | Everything that needs another mod, a package each. All of it is optional and checks the mod is there first |
@@ -115,6 +116,24 @@ and a half minutes for a relaunch. A new field came back in `failed` with the JV
 whose static initialiser or constants changed, which keep their old values until a relaunch. `launch --structural`
 starts a Java 9+ JVM with the flags above, and `launch --java jbr` replays the game on a JetBrains Runtime from
 `~/.gradle/jdks`, where a new field or method goes in too (checked 2026-11-27 with `runClient21`).
+
+## Scripts
+
+`run` compiles in the CLI, since a pack's Java 8 is usually a bare JRE. It uses the CLI's own Java when that has a
+compiler and is as new as the game's, and otherwise the oldest JDK in `JAVA_HOME` or `~/.gradle/jdks` that will do.
+
+The compiler asks the running game for each class it needs, over the control socket, with two commands that are in no
+list (`class-files` and `store-script`). The game answers with what its transformers and mixins make of the class, so a
+script sees access transformers and mixed in methods. It loads the class first, so a transformer that patches a class
+only once has done it to the real one.
+
+In a pack those classes have SRG names. The compiler is shown the MCP names GTNH's sources use, from the csv files the
+build puts in the CLI jar, and `NameResolver` puts the SRG names back in the script afterwards. An MCP name alone isn't
+enough for that, as unrelated classes share them, so it looks up which class declares each member. `get`, `set` and
+`call` take names as text, so the game also gets the SRG names of the script's strings. The reply goes back to MCP names.
+
+The game keeps the last 100 scripts by a hash of their text. The same one again skips the compiler, and its code is
+already warm for the JIT.
 
 ## Tick freeze
 

@@ -261,6 +261,12 @@ def main():
     check(swap.get("ok") and swap["result"].get("scanned", 0) > 0,
           f"hotswap gets its agent into a server ({json.dumps(swap)[:200]})")
 
+    # A script that isn't in this game yet, so it's compiled against its classes
+    code = f"long before = world(0).getTotalWorldTime(); runTicks(10); return world(0).getTotalWorldTime() - before; // {time.time()}"
+    ran = must("run", "--code", code)
+    check(ran.get("value") == 10 and "compileSeconds" in ran, f"run compiles a script and runs ticks ({ran})")
+    check("compileSeconds" not in must("run", "--code", code), "the same script again needs no compiling")
+
     perf = must("perf", "--seconds", 2)
     check(perf.get("ticks", {}).get("count", 0) > 0 and "server" in perf, "perf measures ticks")
     profile = must("profile", "--seconds", 3, "--top", 5, "--timeout", 60)

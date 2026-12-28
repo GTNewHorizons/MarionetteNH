@@ -1,3 +1,4 @@
+import com.gtnewhorizons.retrofuturagradle.mcp.GenSrgMappingsTask
 
 plugins {
     id("com.gtnewhorizons.gtnhconvention")
@@ -29,6 +30,11 @@ val cliJar = tasks.register<Jar>("cliJar") {
         include("com/gtnewhorizons/marionettenh/util/**")
         include("com/gtnewhorizons/marionettenh/cli/**")
         include("com/gtnewhorizons/marionettenh/agent/**")
+    }
+    // What run compiles scripts with: the names in the sources, for a pack that only has SRG ones
+    val names = tasks.named<GenSrgMappingsTask>("generateForgeSrgMappings")
+    from(listOf(names.flatMap { it.methodsCsv }, names.flatMap { it.fieldsCsv })) {
+        into("mcp")
     }
     archiveFileName.set("marionette.jar")
     destinationDirectory.set(layout.buildDirectory.dir("cli"))
