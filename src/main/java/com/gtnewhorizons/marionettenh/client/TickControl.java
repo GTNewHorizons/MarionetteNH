@@ -26,6 +26,8 @@ public final class TickControl {
     private final AtomicInteger serverDone = new AtomicInteger();
     private final AtomicInteger clientDone = new AtomicInteger();
     private final Runnable whileParked;
+    /** Server thread only. */
+    private boolean parked;
 
     /** whileParked runs on the server thread as it waits, so commands can still read the frozen world. */
     TickControl(Runnable whileParked) {
@@ -88,10 +90,17 @@ public final class TickControl {
             if (frozen) serverDone.incrementAndGet();
             return;
         }
+        // A tick that a script runs from in here must not wait for itself
+        if (parked) return;
         MinecraftServer server = MinecraftServer.getServer();
         if (frozen && server != frozenServer) unfreeze();
         while (frozen && serverBudget.get() <= 0 && server != null && server.isServerRunning()) {
-            whileParked.run();
+            parked = true;
+            try {
+                whileParked.run();
+            } finally {
+                parked = false;
+            }
             try {
                 Thread.sleep(2);
             } catch (InterruptedException e) {

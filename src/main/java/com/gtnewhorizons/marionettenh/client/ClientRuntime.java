@@ -32,6 +32,7 @@ import com.gtnewhorizons.marionettenh.common.ServerRuntime;
 import com.gtnewhorizons.marionettenh.common.command.ServerCommands;
 import com.gtnewhorizons.marionettenh.common.debug.Holds;
 import com.gtnewhorizons.marionettenh.common.hotswap.Hotswap;
+import com.gtnewhorizons.marionettenh.common.script.GameThread;
 import com.gtnewhorizons.marionettenh.network.ControlServer;
 import com.gtnewhorizons.marionettenh.network.Dispatcher;
 import com.gtnewhorizons.marionettenh.network.Dispatcher.Phase;
@@ -88,6 +89,7 @@ public final class ClientRuntime {
         server.setIdleTimer(idle);
         server.setOffThread("hold", Holds::run);
         server.setStuck(Holds::held);
+        ServerRuntime.setScriptCommands(server);
         server.setAlerts(trouble::drain);
         server.setOpenTrouble(() -> trouble.open);
     }
@@ -138,12 +140,14 @@ public final class ClientRuntime {
         } catch (Throwable t) {
             LOG.error("Marionette server pump failed", t);
         }
+        GameThread.SERVER.runQueued();
     }
 
     @SubscribeEvent
     public void onServerTick(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.START) return;
         integratedServerThread = Thread.currentThread();
+        GameThread.SERVER.passed();
         pumpServerSide();
     }
 
@@ -288,7 +292,9 @@ public final class ClientRuntime {
             pump(Phase.RENDER_START);
             return;
         }
+        GameThread.CLIENT.passed();
         pump(Phase.RENDER_END);
+        GameThread.CLIENT.runQueued();
         if (video != null) video.frameDrawn();
         try {
             closeWhenIdle();

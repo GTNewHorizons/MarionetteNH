@@ -63,7 +63,11 @@ public final class Reflect {
 
     /** The first method with this name that takes these arguments. The same name can mean others in a subclass. */
     public static Method methodTaking(Object target, String name, Object... arguments) {
-        for (Method method : methods(target.getClass())) {
+        return methodTaking(target.getClass(), name, arguments);
+    }
+
+    public static Method methodTaking(Class<?> type, String name, Object... arguments) {
+        for (Method method : methods(type)) {
             if (!method.getName()
                 .equals(name) || !takes(method.getParameterTypes(), arguments)) continue;
             try {

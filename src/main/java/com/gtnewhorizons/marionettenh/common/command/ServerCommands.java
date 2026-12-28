@@ -40,6 +40,7 @@ import com.gtnewhorizons.marionettenh.common.network.DropConnection;
 import com.gtnewhorizons.marionettenh.common.network.NetLag;
 import com.gtnewhorizons.marionettenh.common.network.PacketParts;
 import com.gtnewhorizons.marionettenh.common.network.Packets;
+import com.gtnewhorizons.marionettenh.common.script.ScriptRunner;
 import com.gtnewhorizons.marionettenh.common.world.ChunkLoading;
 import com.gtnewhorizons.marionettenh.common.world.ChunkTools;
 import com.gtnewhorizons.marionettenh.common.world.Chunks;
@@ -76,6 +77,14 @@ public final class ServerCommands {
 
     private static final int MAX_Y = 255;
 
+    private static Object run(Map<String, Object> args) {
+        return switch ((String) args.get("thread")) {
+            case "own" -> ScriptRunner.runOnOwnThread(args);
+            case "client" -> throw new CommandException("needs_client", "a dedicated server has no client thread");
+            default -> ScriptRunner.runHere(args);
+        };
+    }
+
     public Map<String, Handler> handlers() {
         Map<String, Handler> h = new LinkedHashMap<>();
         h.put("command", this::command);
@@ -88,6 +97,7 @@ public final class ServerCommands {
         h.put("drop-connection", DropConnection::run);
         h.put("hurt", Hurt::run);
         h.put("tick-warp", TickWarp::run);
+        h.put("run", ServerCommands::run);
         h.put("use-item", UseItem::run);
         h.put("block", asLoaded(this::block));
         h.put("scan", this::scan);

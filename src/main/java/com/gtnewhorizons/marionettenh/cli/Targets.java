@@ -13,6 +13,7 @@ import java.util.Map;
 
 import com.gtnewhorizons.marionettenh.cli.analysis.SideCheck;
 import com.gtnewhorizons.marionettenh.cli.launch.Launcher;
+import com.gtnewhorizons.marionettenh.cli.script.Scripts;
 import com.gtnewhorizons.marionettenh.command.ArgSpec;
 import com.gtnewhorizons.marionettenh.command.CommandSpec;
 import com.gtnewhorizons.marionettenh.command.CommandTable;
@@ -188,6 +189,8 @@ public final class Targets implements Closeable {
                 return Launcher.failure("internal", String.valueOf(e));
             }
         }
+        // On two games, neither of them this target's
+        if ("compare".equals(spec.name)) return Compare.run(args, this::call, this::unfreezeOnExit);
         // Reads a mod's bytecode, no game needed
         if ("side-check".equals(spec.name)) {
             try {
@@ -229,7 +232,7 @@ public final class Targets implements Closeable {
             }
             if ("hotswap".equals(spec.name)) return hotswap(gameDir, spec, args);
             if ("hold".equals(spec.name)) return hold(gameDir, spec, args);
-            Map<String, Object> reply = callGame(gameDir, spec, args);
+            Map<String, Object> reply = send(gameDir, spec, args);
             ServerForward forward = ServerForward.take(reply);
             if (forward != null) {
                 Map<String, Object> fromServer = onItsServer(spec, forward, reply);
@@ -262,9 +265,25 @@ public final class Targets implements Closeable {
         }
         Map<String, Object> refused = Owners.check(serverDir, caller, takeOver, spec.name);
         if (refused != null) return refused;
-        Map<String, Object> reply = callGame(serverDir, spec, forward.args);
+        Map<String, Object> reply = send(serverDir, spec, forward.args);
         reply.put("ranOn", serverDir.getPath());
         return reply;
+    }
+
+    /** On a connection of its own, which the server takes for this process being there. */
+    private Closeable unfreezeOnExit(String target) throws IOException {
+        Connection connection = new Connection(
+            ControlFile.read(ControlFile.location(Connection.findGameDir(dirFor(target)))));
+        Map<String, Object> reply = connection.call("unfreeze-on-hang-up", new LinkedHashMap<>(), timeoutMs);
+        if (Boolean.TRUE.equals(reply.get("ok"))) return connection;
+        connection.close();
+        throw new IOException("its Marionette is older than this one");
+    }
+
+    private Map<String, Object> send(File gameDir, CommandSpec spec, Map<String, Object> args)
+        throws IOException, InterruptedException {
+        if ("run".equals(spec.name)) return Scripts.run(gameDir, args, sent -> callGame(gameDir, spec, sent));
+        return callGame(gameDir, spec, args);
     }
 
     /** What asking the game where it is may need, at least. */
@@ -531,6 +550,11 @@ public final class Targets implements Closeable {
                 try {
                     connection = new Connection(control);
                 } catch (ConnectException e) {
+                    if (!spec.offline && Owners.listening(control)) {
+                        // It may have come up just now, so one fresh try
+                        if (attempt == 0) continue;
+                        return takesNoMore(gameDir);
+                    }
                     return offlineOrFail(spec, args, gameDir, "the game is not listening on port " + control.port);
                 } catch (IOException e) {
                     if (spec.offline || !Owners.listening(control)) {

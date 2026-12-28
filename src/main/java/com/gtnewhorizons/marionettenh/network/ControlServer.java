@@ -12,6 +12,7 @@ import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -83,6 +84,17 @@ public final class ControlServer {
     /** Before start. */
     public void setOffThread(String command, Dispatcher.Handler handler) {
         offThread.put(command, handler);
+    }
+
+    /** Each connection has a thread of its own. */
+    private static final ThreadLocal<List<Runnable>> onHangUp = ThreadLocal.withInitial(ArrayList::new);
+
+    /** Commands for the CLI's own use, answered on the socket thread and in no list or help. */
+    private final Map<String, Dispatcher.Handler> unlisted = new HashMap<>();
+
+    /** Before start. */
+    public void setUnlisted(String command, Dispatcher.Handler handler) {
+        unlisted.put(command, handler);
     }
 
     /** Before start. */
@@ -184,7 +196,19 @@ public final class ControlServer {
             // a client going away mid-reply is normal
         } finally {
             connections.decrementAndGet();
+            List<Runnable> actions = onHangUp.get();
+            onHangUp.remove();
+            for (Runnable action : actions) action.run();
         }
+    }
+
+    /**
+     * Runs something once the caller's connection ends, however it ends, so a killed CLI leaves nothing held. For
+     * handlers on the socket thread.
+     */
+    public static void whenCallerHangsUp(Runnable action) {
+        onHangUp.get()
+            .add(action);
     }
 
     /** Reads one line without trusting its length. Anything over the limit drops the connection. */
@@ -263,6 +287,11 @@ public final class ControlServer {
             return new Reply(error(id, "unauthorized", "bad or missing token"), true);
         }
         Object cmd = request.get("cmd");
+        if (unlisted.containsKey(cmd)) {
+            Object given = request.get("args");
+            Map<String, Object> unchecked = given instanceof Map ? (Map<String, Object>) given : new LinkedHashMap<>();
+            return new Reply(offThread(id, unlisted.get(cmd), unchecked), false);
+        }
         CommandSpec spec = cmd instanceof String ? CommandTable.get((String) cmd) : null;
         if (spec == null) {
             return new Reply(error(id, "unknown_command", "unknown command: " + cmd), false);

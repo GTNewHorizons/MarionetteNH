@@ -22,8 +22,12 @@ import com.gtnewhorizons.marionettenh.common.command.ServerCommands;
 import com.gtnewhorizons.marionettenh.common.debug.Holds;
 import com.gtnewhorizons.marionettenh.common.hotswap.Hotswap;
 import com.gtnewhorizons.marionettenh.common.inspect.PeekWait;
+import com.gtnewhorizons.marionettenh.common.script.ClassFiles;
+import com.gtnewhorizons.marionettenh.common.script.GameThread;
+import com.gtnewhorizons.marionettenh.common.script.ScriptRunner;
 import com.gtnewhorizons.marionettenh.common.world.Freeze;
 import com.gtnewhorizons.marionettenh.common.world.PlayerInfo;
+import com.gtnewhorizons.marionettenh.common.world.TickFreeze;
 import com.gtnewhorizons.marionettenh.log.LogReader;
 import com.gtnewhorizons.marionettenh.log.LogTail;
 import com.gtnewhorizons.marionettenh.log.WaitGuard;
@@ -60,6 +64,8 @@ public final class ServerRuntime {
     private final IdleTimer idle = IdleTimer.fromEnvironment(System.getenv());
     private volatile int players;
     private boolean closing;
+    /** A command is running on the server thread. */
+    private boolean pumping;
     private boolean saidClosing;
     private boolean idleFailureLogged;
     private static final long STALL_MS = 2000;
@@ -72,6 +78,14 @@ public final class ServerRuntime {
         server.setIdleTimer(idle);
         server.setOffThread("hold", Holds::run);
         server.setStuck(Holds::held);
+        setScriptCommands(server);
+        server.setUnlisted("unfreeze-on-hang-up", TickFreeze::unfreezeOnHangUp);
+    }
+
+    /** What the CLI's compiler asks for, the same on both sides. */
+    public static void setScriptCommands(ControlServer server) {
+        server.setUnlisted("class-files", ClassFiles::run);
+        server.setUnlisted("store-script", ScriptRunner::store);
     }
 
     /** Everything a dedicated server answers. The table's onDedicated flags are tested against this. */
@@ -82,6 +96,9 @@ public final class ServerRuntime {
         h.put("state", this::state);
         h.put("logs", args -> LogReader.read(gameDir, args));
         h.put("wait-for", this::waitFor);
+        h.put("tick-freeze", TickFreeze::freeze);
+        h.put("tick-unfreeze", TickFreeze::unfreeze);
+        h.put("tick-step", TickFreeze::step);
         h.putAll(new ServerCommands().handlers());
         h.putAll(new CommonCommands(() -> gameDir, false, ServerRuntime::overworld).handlers());
         return h;
@@ -156,6 +173,8 @@ public final class ServerRuntime {
         if (server != null) out.put("serverPort", (long) server.getPort());
         long lastPump = dispatcher.lastPumpMs();
         out.put("serverThreadRunning", lastPump != 0);
+        out.put("hotswap", Hotswap.status());
+        out.put("frozen", TickFreeze.frozen());
         long age = lastPump == 0 ? -1 : System.currentTimeMillis() - lastPump;
         out.put("lastTickMsAgo", age);
         // As the client does, so the CLI can tell a server busy with a Marionette command from a hung one
@@ -176,9 +195,16 @@ public final class ServerRuntime {
         if (serverThread == null) serverThread = Thread.currentThread();
         if (event.phase == TickEvent.Phase.START) {
             pump(Phase.CLIENT_START);
+            // Ticks that a command runs itself, tick-step or a script, go through
+            if (!pumping) TickFreeze.holdTick(this::betweenTicks);
             return;
         }
         ticks++;
+        GameThread.SERVER.passed();
+        betweenTicks();
+    }
+
+    private void betweenTicks() {
         pump(Phase.CLIENT_END);
         try {
             closeWhenIdle();
@@ -214,11 +240,16 @@ public final class ServerRuntime {
     }
 
     private void pump(Phase phase) {
+        boolean nested = pumping;
+        pumping = true;
         try {
             dispatcher.pump(phase);
+            if (phase == Phase.CLIENT_END) GameThread.SERVER.runQueued();
         } catch (Throwable t) {
             // A control tool must never be the thing that takes the server down.
             LOG.error("Marionette pump failed", t);
+        } finally {
+            pumping = nested;
         }
     }
 
@@ -235,6 +266,7 @@ public final class ServerRuntime {
         MinecraftServer server = MinecraftServer.getServer();
         out.put("side", "server");
         out.put("ticks", ticks);
+        out.put("frozen", TickFreeze.frozen());
         Clock.stamp(out);
         List<Object> players = new ArrayList<>();
         for (Object player : server.getConfigurationManager().playerEntityList) {
@@ -304,7 +336,8 @@ public final class ServerRuntime {
                 throw new CommandException(
                     "timeout",
                     "condition never held" + (file != null ? ": " + file.describe() : "")
-                        + WaitHistory.hint(gameDir, key),
+                        + WaitHistory.hint(gameDir, key)
+                        + (TickFreeze.frozen() ? ". " + TickFreeze.HINT : ""),
                     file != null ? java.util.Collections.<String, Object>singletonMap("resume", file.resume()) : null);
             }
             return null;

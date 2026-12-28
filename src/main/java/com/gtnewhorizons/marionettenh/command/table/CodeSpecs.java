@@ -74,6 +74,50 @@ public final class CodeSpecs {
                 "marionette link-scan --dir run/fullpack/Client --inject ../GT5-Unofficial/build/libs/gregtech-5.09.55.38.jar")
             .build(),
         CommandSpec.of(
+            "run",
+            CommandTable.CODE,
+            "Run Java of your own inside the game. For whatever no other command does: read or change anything, test"
+                + " something in a loop, time a piece of code. It's compiled against the classes the running game has,"
+                + " mixins included, with the names GTNH's sources use, on a pack as well. The same script again starts"
+                + " at once.")
+            .arg(
+                string(
+                    "code",
+                    "An expression whose value to return, or statements that may return one. The common vanilla and"
+                        + " Forge packages are imported, start with imports of your own for others."))
+            .arg(
+                string(
+                    "file",
+                    "A .java file with a class of the same name that extends"
+                        + " com.gtnewhorizons.marionettenh.common.script.Script. A bare name is looked for in the"
+                        + " current folder's marionette folder, then among Marionette's own scripts. MachineCost"
+                        + " lists which machines take the most time. Settle runs ticks until they stop getting faster."))
+            .arg(string("args", "What the script reads with arg(), such as \"dim=180 top=5\"."))
+            .arg(
+                choice(
+                    "thread",
+                    "Where it runs. server and client are the game's own threads, which wait for it, so nothing changes"
+                        + " meanwhile unless the script calls runTicks. own lets the game run, for scripts that wait for"
+                        + " ticks or frames and touch the game through onServer and onClient.",
+                    "server",
+                    "client",
+                    "own").def("server"))
+            .arg(
+                number(
+                    "timeout",
+                    "Give up after this many seconds. It can't stop a loop that never calls checkTime, which hangs the"
+                        + " thread it runs on.").def(60L))
+            .arg(string("key", "Which compiled script to run. The CLI fills it in by itself."))
+            .exactlyOneOf("code", "file")
+            .returns(
+                "value (what the script returned), printed, checks, samples (from time and sample: median, mean, min,"
+                    + " p95, max), ms, and compileSeconds when it had to be compiled. Fails with compile_failed and the"
+                    + " errors by line, script_failed and the trace, or check_failed.")
+            .onDedicated()
+            .example("marionette run --code 'world(0).loadedTileEntityList.size()'")
+            .example("marionette run --file MachineCost --args 'dim=0 top=5'")
+            .build(),
+        CommandSpec.of(
             "side-check",
             CommandTable.CODE,
             "Find code that can run on a dedicated server but uses something client only. A server strips every"

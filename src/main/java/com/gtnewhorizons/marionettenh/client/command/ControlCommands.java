@@ -15,14 +15,20 @@ final class ControlCommands extends ClientCommands {
         super(runtime);
     }
 
-    void requireSingleplayer() {
-        if (!mc.isSingleplayer() || mc.theWorld == null) {
-            throw new CommandException("needs_singleplayer", "tick control only works in a singleplayer world");
+    /** Playing on a server, whose world is the one to freeze. */
+    private boolean onServer() {
+        return mc.theWorld != null && !mc.isSingleplayer();
+    }
+
+    private void requireWorld() {
+        if (mc.theWorld == null) {
+            throw new CommandException("needs_singleplayer", "tick control needs a world");
         }
     }
 
     Object tickFreeze(Map<String, Object> args) {
-        requireSingleplayer();
+        if (onServer()) return server("tick-freeze", args);
+        requireWorld();
         runtime.ticks.freeze();
         Map<String, Object> out = map("frozen", Boolean.TRUE);
         out.put("worldTime", mc.theWorld.getTotalWorldTime());
@@ -52,13 +58,15 @@ final class ControlCommands extends ClientCommands {
     }
 
     Object tickUnfreeze(Map<String, Object> args) {
+        if (onServer()) return server("tick-unfreeze", args);
         runtime.ticks.unfreeze();
         runtime.event("tick_unfreeze", map());
         return map("frozen", Boolean.FALSE);
     }
 
     Object tickStep(Map<String, Object> args) {
-        requireSingleplayer();
+        if (onServer()) return server("tick-step", args);
+        requireWorld();
         if (!runtime.ticks.frozen()) throw new CommandException("not_frozen", "call tick-freeze first");
         if (mc.currentScreen != null && mc.currentScreen.doesGuiPauseGame()) {
             throw new CommandException("game_paused", "close the pause screen first, a paused server does not tick");

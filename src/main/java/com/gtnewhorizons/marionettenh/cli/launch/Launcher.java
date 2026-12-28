@@ -983,7 +983,7 @@ public final class Launcher {
         return best;
     }
 
-    static int majorVersion(File jdk) {
+    public static int majorVersion(File jdk) {
         File release = new File(jdk, "release");
         if (!release.isFile()) return 0;
         try {

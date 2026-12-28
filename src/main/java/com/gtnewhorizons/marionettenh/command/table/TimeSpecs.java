@@ -15,19 +15,32 @@ public final class TimeSpecs {
 
     public static final List<CommandSpec> ALL = Arrays.asList(
         CommandSpec
-            .of("tick-freeze", CommandTable.TIME, "Stop the world in singleplayer. GUIs and rendering keep running.")
-            .returns("frozen:true and the world time it stopped at.")
+            .of(
+                "tick-freeze",
+                CommandTable.TIME,
+                "Stop the world, in singleplayer or on a dedicated server. In singleplayer GUIs and rendering keep"
+                    + " running. A server still answers commands, but players on it lose their connection after 20"
+                    + " seconds. Waits for ticks or a changing value only time out meanwhile.")
+            .returns("frozen:true and the world time it stopped at. A warning when players are on the server.")
+            .onDedicated()
             .example("marionette tick-freeze")
             .build(),
-        CommandSpec.of("tick-unfreeze", CommandTable.TIME, "Let the world run again.")
+        CommandSpec.of(
+            "tick-unfreeze",
+            CommandTable.TIME,
+            "Let the world run again. A dedicated server first catches up on up to two seconds of ticks, as after any lag.")
             .returns("frozen:false.")
+            .onDedicated()
             .build(),
         CommandSpec.of("tick-step", CommandTable.TIME, "While frozen, run exactly N ticks and stop again.")
             .arg(
                 integer("ticks", "Ticks to run.").def(1L)
                     .range(1, 72000))
             .arg(SharedArgs.TIMEOUT_30)
-            .returns("The integrated server's world time before and after.")
+            .returns(
+                "ticks and the server's world time before and after. A dedicated server runs them back to back and adds"
+                    + " ms, how long they took.")
+            .onDedicated()
             .example("marionette tick-step --ticks 20")
             .build(),
         CommandSpec.of(

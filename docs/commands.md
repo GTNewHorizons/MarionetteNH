@@ -991,11 +991,13 @@ marionette input-lock --off
 
 ### `tick-freeze`
 
-Stop the world in singleplayer. GUIs and rendering keep running.
+Stop the world, in singleplayer or on a dedicated server. In singleplayer GUIs and rendering keep running. A server still answers commands, but players on it lose their connection after 20 seconds. Waits for ticks or a changing value only time out meanwhile.
 
 MCP tool: `tick_freeze`
 
-Returns: frozen:true and the world time it stopped at.
+Also works on a dedicated server.
+
+Returns: frozen:true and the world time it stopped at. A warning when players are on the server.
 
 ```bash
 marionette tick-freeze
@@ -1003,9 +1005,11 @@ marionette tick-freeze
 
 ### `tick-unfreeze`
 
-Let the world run again.
+Let the world run again. A dedicated server first catches up on up to two seconds of ticks, as after any lag.
 
 MCP tool: `tick_unfreeze`
+
+Also works on a dedicated server.
 
 Returns: frozen:false.
 
@@ -1015,12 +1019,14 @@ While frozen, run exactly N ticks and stop again.
 
 MCP tool: `tick_step`
 
+Also works on a dedicated server.
+
 | Argument | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `--ticks` | integer | no | `1` | Ticks to run. |
 | `--timeout` | number | no | `30` | Give up after this many seconds. |
 
-Returns: The integrated server's world time before and after.
+Returns: ticks and the server's world time before and after. A dedicated server runs them back to back and adds ms, how long they took.
 
 ```bash
 marionette tick-step --ticks 20
@@ -2310,6 +2316,32 @@ Returns: missing, the count, and byJar, each referring jar with what it can't li
 marionette link-scan --dir run/fullpack/Client --inject ../GT5-Unofficial/build/libs/gregtech-5.09.55.38.jar
 ```
 
+### `run`
+
+Run Java of your own inside the game. For whatever no other command does: read or change anything, test something in a loop, time a piece of code. It's compiled against the classes the running game has, mixins included, with the names GTNH's sources use, on a pack as well. The same script again starts at once.
+
+MCP tool: `run`
+
+Also works on a dedicated server.
+
+| Argument | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `--code` | string | no |  | An expression whose value to return, or statements that may return one. The common vanilla and Forge packages are imported, start with imports of your own for others. |
+| `--file` | string | no |  | A .java file with a class of the same name that extends com.gtnewhorizons.marionettenh.common.script.Script. A bare name is looked for in the current folder's marionette folder, then among Marionette's own scripts. MachineCost lists which machines take the most time. Settle runs ticks until they stop getting faster. |
+| `--args` | string | no |  | What the script reads with arg(), such as "dim=180 top=5". |
+| `--thread` | server \| client \| own | no | `server` | Where it runs. server and client are the game's own threads, which wait for it, so nothing changes meanwhile unless the script calls runTicks. own lets the game run, for scripts that wait for ticks or frames and touch the game through onServer and onClient. |
+| `--timeout` | number | no | `60` | Give up after this many seconds. It can't stop a loop that never calls checkTime, which hangs the thread it runs on. |
+| `--key` | string | no |  | Which compiled script to run. The CLI fills it in by itself. |
+
+Give exactly one of `code`, `file`.
+
+Returns: value (what the script returned), printed, checks, samples (from time and sample: median, mean, min, p95, max), ms, and compileSeconds when it had to be compiled. Fails with compile_failed and the errors by line, script_failed and the trace, or check_failed.
+
+```bash
+marionette run --code 'world(0).loadedTileEntityList.size()'
+marionette run --file MachineCost --args 'dim=0 top=5'
+```
+
 ### `side-check`
 
 Find code that can run on a dedicated server but uses something client only. A server strips every @SideOnly(CLIENT) method and field as a class loads and won't load a @SideOnly(CLIENT) class, so that line throws NoSuchMethodError, NoSuchFieldError or NoClassDefFoundError the first time it runs there. Singleplayer strips nothing, so no singleplayer test catches it. Reads the mod's bytecode offline, no game needed. Code counts as client only, and isn't checked, when the method, its class or a class it's nested in is @SideOnly(CLIENT), it's a lambda, local class or other synthetic code only used from such code, or (unless --strict) its class extends a client only class or Forge's client API, it's the @SidedProxy client class, it overrides a @SideOnly(CLIENT) method, it takes a client only type, or its class is only ever used from client only code. Code that only runs on the client by convention (a tooltip helper, GT's getTexture) still shows up, see --assume. With --diff, calls from a changed method into the mod's own methods are followed three deep, so a helper doing it shows up with via.
@@ -2451,6 +2483,29 @@ Returns: mode, path to the file (folded stacks for wall, .jfr for cpu), samples,
 
 ```bash
 marionette profile --seconds 20
+```
+
+### `compare`
+
+Run one command on two servers in turns and compare every number in the replies. For whether a build, a config or a JVM flag makes a difference. Both are frozen, so one stands still while the other works, and the one that's behind is stepped until both worlds are on the same tick. Give both a copy of the same world and the same things to load. Two launches of the same server can differ by up to 10 percent on a big base, so relaunch and compare again before trusting a small change.
+
+MCP tool: `compare`
+
+Answered by the CLI itself, no running game needed.
+
+| Argument | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `--old` | string | yes |  | The server to compare with, as a game folder or @server. |
+| `--new` | string | yes |  | The server that has the change, the same way. |
+| `--command` | string | yes |  | What to run, written as a line in a session. tick-step times ticks, run times whatever a script does, --fields keeps only some of the numbers. |
+| `--rounds` | integer | no | `10` | How many times each runs it, after one round that doesn't count. |
+| `--timeout` | number | no | `100` | Stop after this many seconds with the rounds done by then, at least three. |
+| `--values` | boolean | no | `false` | Also list each number's value in every round. |
+
+Returns: changes, for each number that differed: old and new (medians), percent (how much higher new is, over pairs of rounds) and percentLow to percentHigh, its 95% interval. With 0 inside it the rounds don't show a difference. difference in place of percent for numbers that aren't all above zero. A list of numbers counts as its mean. Also same (numbers that never differed), notInEveryReply, rounds and notes on what isn't alike between the two.
+
+```bash
+marionette compare --old run/old --new run/new --command 'tick-step --ticks 200' --fields changes.ms
 ```
 
 ## Render

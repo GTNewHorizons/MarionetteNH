@@ -34,6 +34,7 @@ import net.minecraft.launchwrapper.LaunchClassLoader;
 
 import com.gtnewhorizons.marionettenh.agent.Agent;
 import com.gtnewhorizons.marionettenh.common.command.CommonCommands;
+import com.gtnewhorizons.marionettenh.common.script.ClassFiles;
 import com.gtnewhorizons.marionettenh.network.CommandException;
 
 /**
@@ -213,6 +214,7 @@ public final class Hotswap {
             }
         }
 
+        if (!dryRun) ClassFiles.forgetPackages();
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("dryRun", dryRun);
         List<Object> sourceRows = new ArrayList<>();
@@ -566,6 +568,23 @@ public final class Hotswap {
         ((LaunchClassLoader) loader).addURL(
             root.toURI()
                 .toURL());
+    }
+
+    /** The class file of a loaded class as the game has it. Null when there's no such class. */
+    @SuppressWarnings("unchecked")
+    public static byte[] liveBytes(ClassLoader loader, String name) throws Exception {
+        byte[] bytes = originalBytes(loader, name);
+        if (bytes == null || !(loader instanceof LaunchClassLoader)) return bytes;
+        // Those come from the loader above it, as they are
+        for (String prefix : (Set<String>) field(loader, "classLoaderExceptions").get(loader)) {
+            if (name.startsWith(prefix)) return bytes;
+        }
+        return transform(loader, name, bytes);
+    }
+
+    /** The name a class goes by in the game, for one from vanilla's obfuscated jar. */
+    public static String transformedName(LaunchClassLoader loader, String name) throws ReflectiveOperationException {
+        return (String) method(loader, "transformName", 1).invoke(loader, name);
     }
 
     /** What a normal load would have produced from these bytes. */

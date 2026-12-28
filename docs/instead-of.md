@@ -5,6 +5,8 @@ The usual way of doing something in a GTNH dev setup, and the command that does 
 | Instead of | Use |
 | --- | --- |
 | a throwaway class to read a tile entity or field | `block`, `peek` |
+| a throwaway mod or a dozen `peek` calls for something no command does | `run --code '...'`, or `run --file` for a longer one |
+| a stopwatch around a method, or a JMH project | `time()` in a `run` script, which gives nanoseconds and bytes per call |
 | `setBlock` loops to build a test multiblock | `gt-place`, `gt-build`, `gt-machine` |
 | reading a save's NBT to see why a machine stopped | `gt-machine --check` in the loaded world |
 | powering and filling a machine by hand to test a recipe | `gt-feed --item ... --fluid ... --fix --run` |
@@ -69,6 +71,7 @@ The usual way of doing something in a GTNH dev setup, and the command that does 
 | copying the Marionette jar into another repo's `mods/` | `launch --install` |
 | sitting out `launch`'s whole timeout on a game that came up without Marionette, or stuck on FML's duplicate or missing mods screen | nothing, a dev run with no Marionette jar in `mods/` is refused with `no_marionette` (pass `--install`), FML's screen fails at once with `fml_error`, and a game that loads without Marionette fails with `loaded_without_marionette`. launch closes the game in both |
 | `-XX` flags by hand so hotswap takes more than method bodies | `launch --structural`, and `--java jbr` for any change |
+| timing two builds one after the other and guessing whether the gap is noise | `compare --old .. --new .. --command ".."`, which alternates between them and gives the difference with a margin of error |
 | going through Gradle to relaunch a game | `launch --replay`, which also picks up a dev run's newest build from `build/libs` |
 | reading every load error again after each launch | `logs --problems --cursor <launch's logCursor>`, or `--baseline file` |
 | copying a jar into a `mods/` folder another session's game is running from | `mods-in-use` first, and `launch --install`, which won't change a jar under a running game |

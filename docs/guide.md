@@ -140,6 +140,108 @@ What saves the most time and wrong results in a script like that:
 - `block`, `inv` and `peek` load the chunk they look at, which can undo what a chunk test just did. `--load false`
   fails with `not_loaded` instead.
 
+## Your own code in the game
+
+`run` executes Java inside the game, for whatever has no command of its own. An expression comes back as the reply's
+`value`:
+
+```bash
+bin/marionette run --code 'world(0).loadedTileEntityList.size()'
+```
+
+Names are the ones in GTNH's sources, in a dev run and a pack alike, and any mod's classes work. Several statements work
+too, with a `return` if there's something to return. Anything longer is easier as a file:
+
+```java
+import net.minecraft.init.Blocks;
+import net.minecraft.world.WorldServer;
+
+import com.gtnewhorizons.marionettenh.common.script.Script;
+
+public class StoneStays extends Script {
+
+    @Override
+    public Object run() throws Throwable {
+        WorldServer world = world(arg("dim", 0));
+        world.setBlock(0, 200, 0, Blocks.stone);
+        runTicks(20);
+        checkEquals("stone stays", Blocks.stone, world.getBlock(0, 200, 0));
+        time("getBlock", () -> world.getBlock(0, 200, 0));
+        world.setBlockToAir(0, 200, 0);
+        return null;
+    }
+}
+```
+
+```bash
+bin/marionette run --file StoneStays.java --args "dim=0"
+```
+
+- `check` and `checkEquals` carry on after a miss, and the command fails at the end with `check_failed`.
+- `time` gives nanoseconds and bytes allocated per call. `sample` adds a measurement of your own.
+- `get`, `set` and `call` reach private members.
+- A script runs on the server thread, and the world waits until it's done. `runTicks` runs whole ticks back to back, and
+  other commands can run between those. `--thread client` is the same for the client.
+- `--thread own` lets the game carry on. `waitTicks` and `waitFrames` wait for it, and anything that touches the game goes
+  in `onServer(() -> ...)` or `onClient(() -> ...)`.
+- `--timeout` can only stop a script that calls `runTicks`, `time`, a wait or `checkTime`. A loop without any of them
+  hangs the game.
+- Keep a project's scripts in its `marionette` folder and `--file` finds them by name.
+
+## Stopping time
+
+`tick-freeze` stops the world and `tick-step --ticks 20` lets exactly that many ticks through, in singleplayer and on a
+dedicated server. Commands still work in between, so a machine can be set up, stepped and read with nothing else moving:
+
+```bash
+bin/marionette @server tick-freeze
+bin/marionette @server tick-step --ticks 100
+bin/marionette @server tick-unfreeze
+```
+
+A client playing on a server on the same machine passes these on to it. Players lose their connection after 20 seconds
+of a frozen server, and its console waits as well. Two servers with the same world stay on the same tick this way, for
+comparing them.
+
+## Comparing two servers
+
+`compare` runs one command on two servers in turns and says how much every number in the replies differs. For whether a
+build, a config or a JVM flag makes anything faster:
+
+```bash
+bin/marionette compare --old run/old --new run/new --command "tick-step --ticks 100"
+```
+
+Two launches of the same server, on a base with 2,400 tile entities:
+
+```json
+{"notes":["Before the first round dimension 0 had 680 entities on old and 684 on new"],"rounds":10,"seconds":31.1,
+"changes":{"ms":{"old":1071.4,"new":1087.9,"percent":1.81,"percentLow":-2.24,"percentHigh":6.02}},
+"same":["ticks","serverTimeBefore","serverTimeAfter"]}
+```
+
+`percent` is how much higher `new` is. `percentLow` to `percentHigh` is where that lies 95% of the time, going by how
+much the rounds vary. With 0 in between, the rounds don't show a difference. More `--rounds` narrow it.
+
+Most wrong answers come from two servers that aren't alike:
+
+1. Give each a folder of its own, with its own `mods`, a fresh copy of the same world and its own port. An `--instance`
+   shares its base's mods, so that only does for comparing configs or JVM flags.
+2. `tick-freeze` both as soon as they're up. A base that was loaded a thousand ticks later isn't the same base.
+3. `chunk-load` the same places on both, in the same order. Nothing ticks unless something is loaded.
+4. Let machines and the JIT settle. `run --file Settle` on one server returns `ticks`, and `tick-step --timeout 100` runs
+   the same number on the other. If `level` is false, `Settle` ran out of time. Run `Settle` again and add up the `ticks`.
+
+`notes` says what still isn't alike. The JIT also compiles each launch a little differently, and a whole base is noisy:
+the same server launched twice came out up to 9% apart. For a difference that small, relaunch both and compare again, or
+compare a script that times only the code in question. That gets well under 1%:
+
+```bash
+bin/marionette compare --old run/old --new run/new --command "run --file MyTest.java --fields samples"
+```
+
+Any number works, not only times: packets, entities or whatever a script returns.
+
 ## Chunks
 
 `chunk --x --z` says whether the chunk at those block coordinates is loaded and what keeps it that way: players,

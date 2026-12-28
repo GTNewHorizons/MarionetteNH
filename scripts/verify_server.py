@@ -261,6 +261,26 @@ def main():
     check(swap.get("ok") and swap["result"].get("scanned", 0) > 0,
           f"hotswap gets its agent into a server ({json.dumps(swap)[:200]})")
 
+    # A script that isn't in this game yet, so it's compiled against its classes
+    code = f"long before = world(0).getTotalWorldTime(); runTicks(10); return world(0).getTotalWorldTime() - before; // {time.time()}"
+    ran = must("run", "--code", code)
+    check(ran.get("value") == 10 and "compileSeconds" in ran, f"run compiles a script and runs ticks ({ran})")
+    check("compileSeconds" not in must("run", "--code", code), "the same script again needs no compiling")
+
+    frozen = must("tick-freeze")
+    time.sleep(1)
+    step = must("tick-step", "--ticks", 30)
+    check(step.get("serverTimeBefore") == frozen.get("worldTime"), f"tick-freeze stops the server ({frozen}, {step})")
+    check(step.get("serverTimeAfter") == frozen.get("worldTime", 0) + 30, f"tick-step runs exactly its ticks ({step})")
+    ran = must("run", "--code", "runTicks(5); return world(0).getTotalWorldTime();")
+    check(ran.get("value") == frozen.get("worldTime", 0) + 35, f"a script can run ticks while frozen ({ran})")
+    waited = mar("wait-for", "--ticks", 5, "--timeout", 1)
+    check(must("state").get("frozen") is True and "is frozen" in json.dumps(waited),
+          f"state and a failed wait say the server is frozen ({waited})")
+    must("tick-unfreeze")
+    must("wait-for", "--ticks", 10, "--timeout", 10)
+    check(not mar("tick-step").get("ok"), "tick-step needs a freeze")
+
     perf = must("perf", "--seconds", 2)
     check(perf.get("ticks", {}).get("count", 0) > 0 and "server" in perf, "perf measures ticks")
     profile = must("profile", "--seconds", 3, "--top", 5, "--timeout", 60)
