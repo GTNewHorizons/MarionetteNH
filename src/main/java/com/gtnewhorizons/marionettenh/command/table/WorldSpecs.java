@@ -265,7 +265,7 @@ public final class WorldSpecs {
                 bool("load", "Load the chunk if it isn't. With false, an unloaded one fails with not_loaded.")
                     .def(Boolean.TRUE))
             .returns(
-                "block, meta, tile class, nbt, a gt summary when it's a GT machine and parts for a multipart, with ProjectRed wires and gates decoded: colour, signal or bundled channels, connections as directions, gate type, front and which inputs and outputs are on. In a client also client and sync, the NBT keys that differ between the two sides.")
+                "block, meta, tile class, nbt, a gt summary when it's a GT machine and parts for a multipart, with ProjectRed wires and gates decoded: colour, signal or bundled channels, connections as directions, gate type, front and which inputs and outputs are on. In a client also client and sync, the NBT keys that differ between the two sides. A container's Items usually do, since a client is only sent those through an open screen.")
             .onDedicated()
             .example("marionette block --x 10 --y 4 --z 10")
             .build(),

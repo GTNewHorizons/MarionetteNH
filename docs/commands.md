@@ -114,7 +114,7 @@ such as `slots[0].item.count`.
 - [`gt-feed`](#gt-feed) Give a GT machine power, items, fluid or maintenance, and optionally wait for a recipe to run.
 - [`gt-ores`](#gt-ores) Place GregTech ores the way world gen does.
 
-**Applied Energistics 2**
+**AE2**
 
 - [`ae-network`](#ae-network) An ME network from any block on it, without opening a terminal.
 - [`ae-pattern`](#ae-pattern) Encode a pattern and put it in an ME interface, with no pattern terminal and no blank patterns.
@@ -238,31 +238,31 @@ Answered by the CLI itself, no running game needed.
 | `--command` | string | no |  | Run this shell command instead of Gradle. Needs --dir. |
 | `--gradle-args` | string | no |  | More Gradle arguments, space separated. To test another repo's mod in this repo's Java 17 pack: --task runFullPackClient17 --gradle-args -PfullPack.extraMods=../GT5-Unofficial/build/libs/gregtech.jar |
 | `--project` | string | no |  | Folder with gradlew in it. Default is the current folder. |
-| `--world` | string | no |  | Also load or create this world and wait until you are in it, then make the player safe (see safe) unless --safe false. |
-| `--safe` | boolean | no | `true` | With --world, run safe once in the world: creative, flying, peaceful, no mob spawning and no hostile mob near. false for a test that needs survival or mobs. |
-| `--sound` | boolean | no | `false` | Keep the game's sound on. By default it starts muted, saved in options.txt as well, and hello says muted. |
-| `--server-args` | string | no |  | Arguments for a dedicated server itself, space separated, such as --port 25566 or --world bench for a world of its own. A later --replay keeps them. |
-| `--server` | string | no |  | Also join this server, host or host:port, and wait until you are in. |
+| `--world` | string | no |  | Load or create this world, wait until you're in it, then run safe. |
+| `--safe` | boolean | no | `true` | With --world: creative, flying, peaceful, no mob spawning and no hostile mob near. false for a test that needs survival or mobs. |
+| `--sound` | boolean | no | `false` | Keep the sound on. By default the game is muted, live and in options.txt. |
+| `--server-args` | string | no |  | Arguments for a dedicated server itself, space separated, such as --port 25566 or --world bench. A later --replay keeps them. |
+| `--server` | string | no |  | Join this server, host or host:port, and wait until you are in. |
 | `--restart` | boolean | no | `false` | Stop a game already running in that folder first. |
-| `--keep` | string | no |  | Hold the game open for this long whether anything uses it or not, such as 3h, see keep. For a long test nobody sends commands to. Without it an idle game closes itself. |
-| `--jvm` | string | no |  | Extra JVM arguments for this launch, such as -Duser.language=de. A later --replay leaves them out. |
-| `--without-mod` | string | no |  | Modids, comma separated, whose jars in mods/ sit out this run. They go back on stop or the next launch. Refused while another game loads from the same mods/, see mods-in-use. |
-| `--with-mod` | string | no |  | With replay: jars, comma separated, to load this run in place of the pack's own jars of the same mods, to compare a fix with what the pack ships. The pack's go back on stop or the next launch. Refused while another game loads from the same mods/. A change to method bodies alone is quicker with hotswap --from. For a server and a client, launch each with it. |
-| `--renderdoc` | string | no |  | Load RenderDoc into the game before its window opens, so capture-frame works. Path to renderdoc.dll or librenderdoc.so, or true for the usual install folder. |
-| `--input-lock` | boolean | no | `true` | Lock the real mouse and keyboard out from the first frame, see input-lock. false leaves them working. |
-| `--label` | string | no |  | Put this in the window's title bar from the moment the mod loads, so you can tell whose game it is. Under an agent session it is the agent and the session's name when left out, with the instance or username after it. See window-title. |
-| `--install` | boolean | no | `false` | Put the Marionette jar that goes with this CLI in the game's mods/ first (its release's for bin/marionette, the newest in build/libs for bin/marionette-dev), -dev for a dev run and reobfuscated for a full pack, and take any other Marionette jar out of mods/ and mods/1.7.10/, whatever it's called, so two can't load as duplicates. Leaves an identical jar alone, and is refused when it would change mods/ while another game loads from it. Needed the first time in another repo's dev run, which launch refuses with no_marionette without it. |
-| `--structural` | boolean | no | `false` | Start the JVM so hotswap takes more than method bodies: new private methods on Java 13+, and any change at all on a JetBrains Runtime (see java). Harmless on Java 8, which takes new private static methods anyway. |
-| `--debugger` | boolean | no | `false` | With replay: start the JVM with its debugger listening, on this machine only, which hold needs and can't be added to a running game. An IDE can attach to it too, the port is in launch.log. |
-| `--replay` | boolean | no | `false` | Start the game from the command it recorded on its last launch, skipping Gradle and any build. The newest record among the folder and its --instance and --username folders, with any jar from a project's build/libs swapped for the newest build of the same mod there. |
-| `--username` | string | no |  | Start a second player under this name: the recorded command, as them, in a game folder of their own next to this one that shares its mods and config. Aim at it with @client:<name>. |
-| `--instance` | string | no |  | Start another game in a folder of its own next to the usual one, sharing its mods and config, so two sessions can each drive a game. Built and started through Gradle like a plain launch, or from the recorded command with replay. Aim at it with the target in the reply, @client:<name> for a client. |
-| `--java` | string | no |  | Replay on this JVM: a JDK folder, its java, or jbr for a JetBrains Runtime of the same Java version from ~/.gradle/jdks. With structural that takes any class change. |
+| `--keep` | string | no |  | Hold the game open this long even if nothing uses it, such as 3h. See keep. |
+| `--jvm` | string | no |  | Extra JVM arguments, such as -Duser.language=de. A later --replay leaves them out. |
+| `--without-mod` | string | no |  | Modids, comma separated, whose jars in mods/ sit out this run. They go back on stop or the next launch. |
+| `--with-mod` | string | no |  | With replay: jars, comma separated, to load in place of the pack's own of the same mods. Those go back on stop or the next launch. For a server and a client, launch each with it. For changed method bodies alone, hotswap --from is quicker. |
+| `--renderdoc` | string | no |  | Load RenderDoc before the window opens, for capture-frame. Path to renderdoc.dll or librenderdoc.so, or true for the usual install folder. |
+| `--input-lock` | boolean | no | `true` | Lock the real mouse and keyboard out from the first frame, see input-lock. |
+| `--label` | string | no |  | Put this in the window's title bar, so you can tell whose game it is. Under an agent session it defaults to the agent and the session's name. |
+| `--install` | boolean | no | `false` | Put this CLI's Marionette jar in the game's mods/ first and take any other Marionette jar out. Leaves an identical one alone. Needed the first time in another repo's dev run. |
+| `--structural` | boolean | no | `false` | Let hotswap take more than method bodies: new private methods on Java 13+, any change on a JetBrains Runtime (see java). Java 8 takes new private static methods anyway. |
+| `--debugger` | boolean | no | `false` | With replay: start the JVM with its debugger listening, on this machine only, which hold needs. The port is in launch.log, for an IDE. |
+| `--replay` | boolean | no | `false` | Start from the command recorded on the last launch, skipping Gradle and any build. A jar from a project's build/libs is swapped for its newest build. |
+| `--username` | string | no |  | Start a second player under this name from the recorded command, in a folder of their own that shares mods and config. Aim at it with @client:<name>. |
+| `--instance` | string | no |  | Start another game next to the usual one, in a folder of its own that shares mods and config, so two sessions can each drive one. Aim at it with the target in the reply. |
+| `--java` | string | no |  | Replay on this JVM: a JDK folder, its java, or jbr for a JetBrains Runtime of the same Java version from ~/.gradle/jdks. |
 | `--timeout` | number | no | `600` | Give up after this many seconds. The game is left running. |
 
 Give at most one of `world`, `server`.
 
-Returns: ready, seconds and usualSeconds (how long it has taken here before), inWorldSeconds with --world (also counted from the start of launch, not on top of seconds), gameDir, log, logCursor (where loading ended in the log, which logs --problems --since-launch starts from) and hello, the hello reply, whose label is what the game put in its title bar. safe with --world. installed with install, withMods with with-mod (jar, what it replaced, and the modids and versions loaded from it), withoutMods when jars were set aside, selfJar when this repo's full pack got the release's own mod jar (-PfullPack.selfJar) rather than building the working tree, redefinition with structural, and instance and target for a second player or instance. With replay: replayed (the java it ran), replayRecord (the record it started from) and newerBuilds (jars swapped for newer builds). alerts carries any trouble seen on the way. A failure also says whether the process is alive, its exit code, the end of its log and the newest crash report.
+Returns: ready, seconds and usualSeconds (how long it has taken here before), inWorldSeconds with --world (also counted from the start of launch), gameDir, log, logCursor (where loading ended in the log), hello (that command's reply) and safe (with --world). installed, withMods, withoutMods, replayed, newerBuilds, instance and target say what those options did, selfJar that this repo's full pack got the release's jar. A failure also says whether the process is alive, its exit code, the end of its log and the newest crash report.
 
 Fails with:
 
@@ -292,25 +292,9 @@ marionette launch --task runFullPackClient --world mytest --restart
     "hello": {
       "mod": "0a2e115",
       "side": "client",
-      "pid": 23304,
-      "minecraft": "1.7.10",
-      "java": "1.8.0_512",
-      "fileEncoding": "UTF-8",
-      "gameDir": "/path/to/run/client",
-      "input": "lwjgl2",
-      "nei": true,
-      "frozen": false,
       "inputLocked": true,
       "label": "capture_replies.py",
-      "muted": true,
-      "idle": {"idleSeconds": 0, "limitSeconds": 1800, "keptSeconds": 0, "closesInSeconds": 1800},
-      "trouble": null,
-      "deobf": true,
-      "redefinition": {"newPrivateMethods": true, "anyChange": false, "vm": "OpenJDK 64-Bit Server VM 25.512-b09"},
-      "uptimeMs": 7882,
-      "wallClock": "2026-12-28T22:59:49Z",
-      "clientThreadRunning": true,
-      "lastFrameMsAgo": 6
+      "muted": true
     },
     "world": "marionette-replies",
     "inWorldSeconds": 10.927,
@@ -1866,7 +1850,7 @@ Also works on a dedicated server.
 | `--nbt` | boolean | no | `true` | Include tile entity NBT. |
 | `--load` | boolean | no | `true` | Load the chunk if it isn't. With false, an unloaded one fails with not_loaded. |
 
-Returns: block, meta, tile class, nbt, a gt summary when it's a GT machine and parts for a multipart, with ProjectRed wires and gates decoded: colour, signal or bundled channels, connections as directions, gate type, front and which inputs and outputs are on. In a client also client and sync, the NBT keys that differ between the two sides.
+Returns: block, meta, tile class, nbt, a gt summary when it's a GT machine and parts for a multipart, with ProjectRed wires and gates decoded: colour, signal or bundled channels, connections as directions, gate type, front and which inputs and outputs are on. In a client also client and sync, the NBT keys that differ between the two sides. A container's Items usually do, since a client is only sent those through an open screen.
 
 ```bash
 marionette block --x 10 --y 4 --z 10
@@ -2659,7 +2643,7 @@ Returns: material, small, placed, skipped, the block and meta at x, y, z, and na
 marionette gt-ores --material Copper --x 0 --y 10 --z 0 --x2 15 --y2 20 --z2 15
 ```
 
-## Applied Energistics 2
+## AE2
 
 ### `ae-network`
 

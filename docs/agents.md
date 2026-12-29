@@ -5,9 +5,12 @@ Any agent that can run a shell command or an MCP server can drive a game. Nothin
 ## Two ways in
 
 The CLI prints one JSON object per command and exits non-zero when it says `"ok":false`, so a shell tool is all it
-takes. `bin/marionette help` and `help <command>` are written to be read by whoever is about to use them.
+takes. [AGENTS.md](../AGENTS.md) is the one page an agent needs, and `bin/marionette help <command>` the rest.
 
-`bin/marionette mcp` serves the same commands as MCP tools on stdio. Most clients take a config like this one:
+`bin/marionette mcp` serves the same commands over MCP on stdio, as two tools: `marionette` runs any command and
+`marionette_help` explains them. Many clients put every tool they're offered in the model's context, which would be
+about 65,000 tokens with a tool for each command. `mcp --all-tools` still gives one each, for a client that only loads
+the ones it needs. Most take a config like this one:
 
 ```json
 {
@@ -72,8 +75,6 @@ The ones in the [README](../README.md#habits-that-save-the-most-time), and:
   a last line.
 - Can't watch a video or hear a sound? `video` also makes one picture of frames side by side, and lists what was heard.
 - Stop your games when you're done. `games` lists every one on the machine.
-
-[AGENTS.md](../AGENTS.md) has the same in the form agents read when they start in this repo.
 
 ## Claude Code
 

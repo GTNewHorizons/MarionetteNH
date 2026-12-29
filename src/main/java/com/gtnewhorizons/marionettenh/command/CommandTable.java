@@ -33,7 +33,7 @@ public final class CommandTable {
     public static final String TIME = "Time";
     public static final String WORLD = "World";
     public static final String GREGTECH = "GregTech";
-    public static final String AE2 = "Applied Energistics 2";
+    public static final String AE2 = "AE2";
     public static final String CODE = "Code";
     public static final String PROFILE = "Profile";
     public static final String DUMP = "Dump";

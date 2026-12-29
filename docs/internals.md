@@ -172,3 +172,22 @@ working tree gets in), runs the tests, and puts the CLI and both mod jars in `re
 release, and `bin/marionette version` says which release this is, whether master has moved on, and why it hasn't moved
 yet (building, or failed with the log). Releases are never changed once built, so a running CLI or game is never pulled
 out from under. `scripts/release.py --status` says what is current, and `--retry` tries a commit that failed again.
+
+## Working on it
+
+- `bin/marionette` runs the release built from master, `bin/marionette-dev` this working tree's build (`./gradlew
+  cliJar` first). `bin/marionette version` says which release you're on and whether master's is building.
+- `AGENTS.md` and `help` are read into an agent's context every time, so keep them short. Detail goes in the guide.
+- Any Java from 8 up runs Gradle, which fetches the JDK it builds with. The mod and CLI target Java 8. `./gradlew build`
+  builds and runs the unit tests.
+- Every command is a row in its group's class in `command/table/` plus a handler, listed in
+  `client/command/GameCommands` or, for server-thread commands, `common/command/ServerCommands`. After changing a row
+  run `./gradlew generateDocs`. A test fails when `docs/commands.md` is stale. The example replies in it come from a
+  live game: after changing what a command answers, run `scripts/capture_replies.py` first.
+- Code that needs another mod goes in `compat/<mod>`. The CLI jar's packages use no game classes and server code uses no
+  client ones (`PackagesTest`). The table at the top has the packages.
+- `./gradlew spotlessApply` before committing.
+- Game-side code must never throw out of a tick, render or FML event: a control tool must not take the game down.
+  Anything that waits across frames is a `Deferred` with a deadline, and releases what it holds in `cancel()`.
+- With the hooks from `scripts/release.py --install-hooks`, each commit on master starts a release build in the
+  background, and `bin/marionette` moves to it once its tests pass.

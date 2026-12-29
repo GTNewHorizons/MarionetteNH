@@ -73,6 +73,10 @@ def main():
             raise SystemExit(command + " failed: " + json.dumps(reply)[:2000])
         if save:
             reply.pop("id", None)
+            if command == "launch":
+                # All of it is in hello's own reply
+                hello = reply["result"]["hello"]
+                reply["result"]["hello"] = {k: hello[k] for k in ("mod", "side", "inputLocked", "label", "muted")}
             saved.setdefault(command, tidy(reply, game))
         return reply["result"]
 

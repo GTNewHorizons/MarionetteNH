@@ -29,7 +29,7 @@ class McpServerTest {
 
     @BeforeEach
     void start() throws IOException {
-        server = new McpServer(dir.toString(), 1000, false);
+        server = new McpServer(dir.toString(), 1000, false, true);
     }
 
     /** The error a failed tool call carries, parsed, so a reply that isn't JSON fails here. */
@@ -79,6 +79,27 @@ class McpServerTest {
         assertEquals(CommandTable.ALL.size(), names.size());
     }
 
+    /** The whole list goes in a model's context before its first call, so it has to stay small. */
+    @Test
+    void twoSmallToolsUnlessAskedForThemAll() throws IOException {
+        server = new McpServer(dir.toString(), 1000, false, false);
+        String list = Json.write(server.handleLine("{\"id\":1,\"method\":\"tools/list\"}"));
+        assertTrue(list.length() < 5000, list.length() + " characters");
+        assertTrue(list.contains("click-slot"));
+        assertEquals("not_running", failure("marionette", "{\"command\":\"state\"}").get("code"));
+        assertEquals(
+            "not_running",
+            failure("marionette", "{\"command\":\"wait_for\",\"args\":{\"ticks\":1}}").get("code"));
+        assertEquals("bad_args", failure("marionette", "{\"command\":\"scan\",\"args\":{\"nonsense\":1}}").get("code"));
+        assertEquals("bad_args", failure("marionette", "{\"command\":\"scan\",\"args\":3}").get("code"));
+        assertEquals("unknown_command", failure("marionette", "{\"command\":\"stat\"}").get("code"));
+        assertEquals("unknown_command", failure("marionette_help", "{\"topic\":\"nope\"}").get("code"));
+        String help = Json.write(
+            server.handleLine(
+                "{\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"marionette_help\",\"arguments\":{\"topic\":\"state logs\"}}}"));
+        assertTrue(help.contains("marionette state:") && help.contains("marionette logs:"), help);
+    }
+
     @Test
     void notificationsGetNoReplyAndUnknownMethodsAnError() {
         assertNull(server.handleLine("{\"method\":\"notifications/initialized\"}"));
@@ -107,7 +128,7 @@ class McpServerTest {
 
     @Test
     void mcpSpeaksJsonRpc() throws Exception {
-        McpServer server = new McpServer("does-not-exist", 100, false);
+        McpServer server = new McpServer("does-not-exist", 100, false, false);
         Map<String, Object> init = server
             .handleLine("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{}}");
         assertNotNull(((Map<?, ?>) init.get("result")).get("protocolVersion"));

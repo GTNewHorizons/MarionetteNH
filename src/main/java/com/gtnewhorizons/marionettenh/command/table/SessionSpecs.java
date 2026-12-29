@@ -55,126 +55,94 @@ public final class SessionSpecs {
                     "More Gradle arguments, space separated. To test another repo's mod in this repo's Java 17 pack:"
                         + " --task runFullPackClient17 --gradle-args -PfullPack.extraMods=../GT5-Unofficial/build/libs/gregtech.jar"))
             .arg(string("project", "Folder with gradlew in it. Default is the current folder."))
-            .arg(
-                string(
-                    "world",
-                    "Also load or create this world and wait until you are in it, then make the player safe (see"
-                        + " safe) unless --safe false."))
+            .arg(string("world", "Load or create this world, wait until you're in it, then run safe."))
             .arg(
                 bool(
                     "safe",
-                    "With --world, run safe once in the world: creative, flying, peaceful, no mob spawning and no"
-                        + " hostile mob near. false for a test that needs survival or mobs.").def(Boolean.TRUE))
+                    "With --world: creative, flying, peaceful, no mob spawning and no hostile mob near. false for a"
+                        + " test that needs survival or mobs.").def(Boolean.TRUE))
             .arg(
-                bool(
-                    "sound",
-                    "Keep the game's sound on. By default it starts muted, saved in options.txt as well, and hello"
-                        + " says muted.").def(Boolean.FALSE))
+                bool("sound", "Keep the sound on. By default the game is muted, live and in options.txt.")
+                    .def(Boolean.FALSE))
             .arg(
                 string(
                     "server-args",
-                    "Arguments for a dedicated server itself, space separated, such as --port 25566 or --world bench"
-                        + " for a world of its own. A later --replay keeps them."))
-            .arg(string("server", "Also join this server, host or host:port, and wait until you are in."))
+                    "Arguments for a dedicated server itself, space separated, such as --port 25566 or --world bench."
+                        + " A later --replay keeps them."))
+            .arg(string("server", "Join this server, host or host:port, and wait until you are in."))
             .arg(bool("restart", "Stop a game already running in that folder first.").def(Boolean.FALSE))
-            .arg(
-                string(
-                    "keep",
-                    "Hold the game open for this long whether anything uses it or not, such as 3h, see keep. For a"
-                        + " long test nobody sends commands to. Without it an idle game closes itself."))
-            .arg(
-                string(
-                    "jvm",
-                    "Extra JVM arguments for this launch, such as -Duser.language=de. A later --replay leaves them out."))
+            .arg(string("keep", "Hold the game open this long even if nothing uses it, such as 3h. See keep."))
+            .arg(string("jvm", "Extra JVM arguments, such as -Duser.language=de. A later --replay leaves them out."))
             .arg(
                 string(
                     "without-mod",
-                    "Modids, comma separated, whose jars in mods/ sit out this run. They go back on stop or the next launch."
-                        + " Refused while another game loads from the same mods/, see mods-in-use."))
+                    "Modids, comma separated, whose jars in mods/ sit out this run. They go back on stop or the next"
+                        + " launch."))
             .arg(
                 string(
                     "with-mod",
-                    "With replay: jars, comma separated, to load this run in place of the pack's own jars of the same"
-                        + " mods, to compare a fix with what the pack ships. The pack's go back on stop or the next"
-                        + " launch. Refused while another game loads from the same mods/. A change to method bodies"
-                        + " alone is quicker with hotswap --from. For a server and a client, launch each with it."))
+                    "With replay: jars, comma separated, to load in place of the pack's own of the same mods. Those go"
+                        + " back on stop or the next launch. For a server and a client, launch each with it. For"
+                        + " changed method bodies alone, hotswap --from is quicker."))
             .arg(
                 string(
                     "renderdoc",
-                    "Load RenderDoc into the game before its window opens, so capture-frame works. Path to renderdoc.dll or"
+                    "Load RenderDoc before the window opens, for capture-frame. Path to renderdoc.dll or"
                         + " librenderdoc.so, or true for the usual install folder."))
             .arg(
-                bool(
-                    "input-lock",
-                    "Lock the real mouse and keyboard out from the first frame, see input-lock. false leaves them working.")
-                        .def(Boolean.TRUE))
+                bool("input-lock", "Lock the real mouse and keyboard out from the first frame, see input-lock.")
+                    .def(Boolean.TRUE))
             .arg(
                 string(
                     "label",
-                    "Put this in the window's title bar from the moment the mod loads, so you can tell whose game"
-                        + " it is. Under an agent session it is the agent and the session's name when left out, with the"
-                        + " instance or username after it. See window-title."))
+                    "Put this in the window's title bar, so you can tell whose game it is. Under an agent session it"
+                        + " defaults to the agent and the session's name."))
             .arg(
                 bool(
                     "install",
-                    "Put the Marionette jar that goes with this CLI in the game's mods/ first (its release's for"
-                        + " bin/marionette, the newest in build/libs for bin/marionette-dev), -dev for a dev run and"
-                        + " reobfuscated for a full pack, and take any other Marionette jar out of mods/ and"
-                        + " mods/1.7.10/, whatever it's"
-                        + " called, so two can't load as duplicates. Leaves an identical jar alone,"
-                        + " and is refused when it would change mods/ while another game loads from it. Needed the first"
-                        + " time in another repo's dev run, which launch refuses with no_marionette without it.")
+                    "Put this CLI's Marionette jar in the game's mods/ first and take any other Marionette jar out."
+                        + " Leaves an identical one alone. Needed the first time in another repo's dev run.")
                             .def(Boolean.FALSE))
             .arg(
                 bool(
                     "structural",
-                    "Start the JVM so hotswap takes more than method bodies: new private methods on Java 13+, and any"
-                        + " change at all on a JetBrains Runtime (see java). Harmless on Java 8, which takes new private"
-                        + " static methods anyway.").def(Boolean.FALSE))
+                    "Let hotswap take more than method bodies: new private methods on Java 13+, any change on a"
+                        + " JetBrains Runtime (see java). Java 8 takes new private static methods anyway.")
+                            .def(Boolean.FALSE))
             .arg(
                 bool(
                     "debugger",
-                    "With replay: start the JVM with its debugger listening, on this machine only, which hold needs and"
-                        + " can't be added to a running game. An IDE can attach to it too, the port is in launch.log.")
-                            .def(Boolean.FALSE))
+                    "With replay: start the JVM with its debugger listening, on this machine only, which hold needs."
+                        + " The port is in launch.log, for an IDE.").def(Boolean.FALSE))
             .arg(
                 bool(
                     "replay",
-                    "Start the game from the command it recorded on its last launch, skipping Gradle and any build."
-                        + " The newest record among the folder and its --instance and --username folders, with any"
-                        + " jar from a project's build/libs swapped for the newest build of the same mod there.")
-                            .def(Boolean.FALSE))
+                    "Start from the command recorded on the last launch, skipping Gradle and any build. A jar from a"
+                        + " project's build/libs is swapped for its newest build.").def(Boolean.FALSE))
             .arg(
                 string(
                     "username",
-                    "Start a second player under this name: the recorded command, as them, in a game folder of their"
-                        + " own next to this one that shares its mods and config. Aim at it with @client:<name>."))
+                    "Start a second player under this name from the recorded command, in a folder of their own that"
+                        + " shares mods and config. Aim at it with @client:<name>."))
             .arg(
                 string(
                     "instance",
-                    "Start another game in a folder of its own next to the usual one, sharing its mods and config,"
-                        + " so two sessions can each drive a game. Built and started through Gradle like a plain"
-                        + " launch, or from the recorded command with replay. Aim at it with the target in the reply,"
-                        + " @client:<name> for a client."))
+                    "Start another game next to the usual one, in a folder of its own that shares mods and config, so"
+                        + " two sessions can each drive one. Aim at it with the target in the reply."))
             .arg(
                 string(
                     "java",
                     "Replay on this JVM: a JDK folder, its java, or jbr for a JetBrains Runtime of the same Java"
-                        + " version from ~/.gradle/jdks. With structural that takes any class change."))
+                        + " version from ~/.gradle/jdks."))
             .arg(number("timeout", "Give up after this many seconds. The game is left running.").def(600L))
             .atMostOneOf("world", "server")
             .returns(
                 "ready, seconds and usualSeconds (how long it has taken here before), inWorldSeconds with --world (also"
-                    + " counted from the start of launch, not on top of seconds), gameDir, log, logCursor (where"
-                    + " loading ended in the log, which logs --problems --since-launch starts from) and hello, the"
-                    + " hello reply, whose label is what the game put in its title bar. safe with --world. installed"
-                    + " with install, withMods with with-mod (jar, what it replaced, and the modids and versions loaded"
-                    + " from it), withoutMods when jars were set aside, selfJar when this repo's full pack got the"
-                    + " release's own mod jar (-PfullPack.selfJar) rather than building the working tree, redefinition"
-                    + " with structural, and instance and target for a second player or instance. With replay: replayed"
-                    + " (the java it ran), replayRecord (the record it started from) and newerBuilds (jars swapped for"
-                    + " newer builds). alerts carries any trouble seen on the way. A failure also says whether the"
-                    + " process is alive, its exit code, the end of its log and the newest crash report.")
+                    + " counted from the start of launch), gameDir, log, logCursor (where loading ended in the log),"
+                    + " hello (that command's reply) and safe (with --world). installed, withMods, withoutMods,"
+                    + " replayed, newerBuilds, instance and target say what those options did, selfJar that this"
+                    + " repo's full pack got the release's jar. A failure also says whether the process is alive, its"
+                    + " exit code, the end of its log and the newest crash report.")
             .fails(
                 "still_waiting",
                 "The shell call it runs in is nearly out of time (MARIONETTE_MAX_BLOCK_SECONDS, see help). The game"

@@ -1,51 +1,60 @@
 # MarionetteNH
 
-A control socket inside a running GTNH 1.7.10 client or server, driven by `bin/marionette` (JSON in, JSON out).
-README.md is the way in, `docs/guide.md` has the detail, `docs/agents.md` what matters to agents, and
-`docs/commands.md` is the full command reference (generated, don't edit it).
+Drives a running GTNH 1.7.10 client or server from the shell: `bin/marionette <command>`, one JSON object back.
 
-## Driving a game without waiting around
+**To drive a game, this page and `bin/marionette help <command>` are all you need.** Don't read `docs/commands.md`
+through (170,000 characters, `help` prints the part you want), nor `docs/guide.md` or the source. When `help` isn't
+enough, grep the guide for the word you're after. Changing Marionette itself? See "Working on it" in
+`docs/internals.md`.
 
-- `bin/marionette` runs the release built from master. `bin/marionette-dev` runs this working tree's build
-  (`./gradlew cliJar` first). `bin/marionette version` says which release you're on and whether master's is building.
-- If your shell calls have a time limit, set `MARIONETTE_MAX_BLOCK_SECONDS` to it less ten seconds. `launch` and
-  `wait-for` then answer `still_waiting` with `next`, the exact commands that carry on, and launch adds `progress` (the
-  last log lines). Most others that would run longer are refused with `too_long`. Run `next` straight away rather than
-  sleeping or polling. Don't wrap the CLI in `sleep` loops.
-- For a wait you know is long (a cold full pack launch, a long `wait-for --file`), run it in the background with
-  `MARIONETTE_MAX_BLOCK_SECONDS=0` and get on with something else.
-- Many commands in a row: `bin/marionette session --quiet` with one command per stdin line. It keeps one connection
-  open, stops at the first failure, and prints only failures and a summary.
-- Next to any long step, run `bin/marionette --dir <game folder> monitor --until trouble,exited`.
-  Start it before `launch` (that's what `--dir` is for, with no game up yet it can't find one itself). It says at once
-  when the launch dies, the game crashes or hangs, or nothing has used it for a minute (`idle`, which means your script
-  ended or got stuck, so go and look).
-- A script stops at the first failed `launch`. Don't let it run on into a game that isn't there.
-- A server with nobody on it stops ticking tile entities after a minute. `chunk-load` keeps a test area going, and
-  `frozen` in `gt-machine`, `state` or a failed `wait-for --peek` says it has happened.
-- A hung game ends a call with `stalled` after 60s without a frame, with the stuck threads' stacks. Marionette's own
-  long commands (dumps, profiles, hotswap) don't count as a hang. `--stall SECONDS` changes the limit.
-- Trouble (death, crash, disconnect, error screens) stops waits at once and rides along on the next reply as `alerts`.
-  Read them before carrying on.
+## Set up
+
+`bin/marionette version` answers when there's a release. If not, build one: `python3 scripts/release.py --skip-tests`,
+about a minute, or many the first time, so run it in the background. Any Java from 8 up on the `PATH` will do.
+
+## A test, start to finish
+
+From the repo of the mod you're testing (`marionette` is this repo's `bin/marionette`):
+
+```bash
+marionette launch --task runClient --install --world test --label "Claude: furnace" --fields ready,safe.gameMode,safe.x,safe.y,safe.z
+marionette help fill use click-slot inv
+marionette session <<'E'
+tp --x 3 --y 5 --z 3
+fill --x 3 --y 5 --z 0 --x2 3 --y2 5 --z2 0 --block minecraft:furnace
+use --x 3 --y 5 --z 0 --move --sync --expect-screen GuiFurnace --fields screen
+give --item minecraft:coal --count 8 --slot 9
+click-slot --slot 3 --shift --sync --fields slotAfter,changed
+screenshot --name furnace --no-hover --fields path
+inv --x 3 --y 5 --z 0
+player --inventory --fields main
+close
+logs --problems --since-launch
+E
+marionette stop
+```
+
+- `launch --world` returns once you're in: creative, flying, muted, no mobs, your real mouse and keyboard locked out.
+- `use`, `attack`, `key`, `click-slot` and `click-at` are real input. `--sync` waits until the server has handled it.
+- The client can show what the server never accepted. `player`, `block`, `inv` and `peek` read the server, `state`, `ui`
+  and `inventory` the client.
+- Your own code: `run --code 'world(0).loadedTileEntityList.size()'`, or `--file` for a whole class.
+- After changing the mod's code, `./gradlew classes` and `marionette hotswap`, no relaunch.
+- `--fields a,b[0].c` prints only those parts of a reply, `session --quiet` only failures. Both keep your context small.
+  `help` shows a real reply for the common commands, so you can pick fields before running one.
+
+## What catches people out
+
+- One call blocks 110 seconds at most under Claude Code. Then `launch` and `wait-for` answer `still_waiting` with
+  `next`, the commands that carry on: run those straight away. With a longer shell limit set
+  `MARIONETTE_MAX_BLOCK_SECONDS` to it less ten seconds, and 0 for a call in the background. Never `sleep` and poll.
+- Next to a long step run `marionette --dir <game folder> monitor --until trouble,exited` in the background, started
+  before `launch`. It says at once when a launch dies, or the game crashes, hangs or sits idle.
+- `alerts` on a reply means a death, crash, disconnect or error screen. Read it before carrying on.
+- A script has to stop at a failed `launch`. A `session` stops at its first failure by itself.
 - After a click the mouse stays on that slot, and its tooltip covers the stack. `screenshot --no-hover` moves it off.
-- Stop your games when you're done with them. One nothing has used for 30 minutes saves and closes itself (2 hours for a
-  client with its input unlocked). For a longer quiet spell use `keep --for 3h`, or `launch --keep 3h`. `games` lists
-  every game on the machine, `games --stop-idle` closes the forgotten ones.
-- Several sessions can share this checkout, each named by `MARIONETTE_SESSION`: a game belongs to the session that
-  launched it. Use `launch --instance NAME` for a game of your own rather than `--take-over`.
-
-## Working on Marionette itself
-
-- Any Java from 8 up runs Gradle, which fetches the JDK it builds with. The mod and CLI target Java 8. `./gradlew build`
-  builds and runs the unit tests.
-- Every command is a row in its group's class in `command/table/` plus a handler, listed in
-  `client/command/GameCommands` or, for server-thread commands, `common/command/ServerCommands`. After changing a row
-  run `./gradlew generateDocs`. A test fails when `docs/commands.md` is stale. The example replies in it come from a
-  live game: after changing what a command answers, run `scripts/capture_replies.py` first.
-- Code that needs another mod goes in `compat/<mod>`. The CLI jar's packages use no game classes and server code uses no
-  client ones (`PackagesTest`). `docs/internals.md` has the package map.
-- `./gradlew spotlessApply` before committing.
-- Game-side code must never throw out of a tick, render or FML event: a control tool must not take the game down.
-  Anything that waits across frames is a `Deferred` with a deadline, and releases what it holds in `cancel()`.
-- With the hooks from `scripts/release.py --install-hooks`, each commit on master starts a release build in the
-  background, and `bin/marionette` moves to it once its tests pass.
+- A server with nobody on it stops ticking tile entities after a minute. `chunk-load` keeps a test area going.
+- `stalled` means no frame for 60 seconds, with the stuck threads' stacks. Read those rather than relaunching.
+- Sessions sharing a checkout each need a game of their own, `launch --instance NAME`, and subagents a
+  `MARIONETTE_SESSION` each. Don't `--take-over` someone else's.
+- `stop` your games. An idle one closes itself after 30 minutes, `keep --for 3h` holds it.

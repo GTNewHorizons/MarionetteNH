@@ -35,6 +35,21 @@ class MainTest {
         assertEquals(printed("help", "wait-for"), printed("wait-for", "-h"));
     }
 
+    @Test
+    void theIndexIsShortAndHasEveryCommand() throws Exception {
+        String index = printed("help");
+        assertTrue(index.length() < 3000, index.length() + " characters");
+        for (com.gtnewhorizons.marionettenh.command.CommandSpec spec : com.gtnewhorizons.marionettenh.command.CommandTable.ALL)
+            assertTrue(index.contains(spec.name), spec.name);
+        assertTrue(printed("help", "gregtech").contains("gt-machine: "));
+        assertTrue(printed("help", "all").contains("gt-machine: "));
+        assertTrue(printed("help", "options").contains("--fields"));
+        assertEquals(printed("help", "options"), printed("help", "session"));
+        // Both a command and a group
+        assertTrue(printed("help", "profile").contains("Profile:"));
+        assertEquals(printed("help", "give") + "\n" + printed("help", "use"), printed("help", "give", "use"));
+    }
+
     private static String printed(String... args) throws Exception {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         assertEquals(0, new Main(new PrintStream(bytes, true, "UTF-8")).run(new ArrayList<>(Arrays.asList(args))));

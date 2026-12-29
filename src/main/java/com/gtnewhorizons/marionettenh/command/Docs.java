@@ -7,6 +7,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.Map;
 
+import com.gtnewhorizons.marionettenh.util.Json;
+
 /** Text generated from the command table: CLI help and docs/commands.md. */
 public final class Docs {
 
@@ -32,42 +34,81 @@ public final class Docs {
         }
     }
 
+    /** Kept short, since an agent pays for every line of it: names only, the rest is one more help away. */
     public static String helpIndex() {
+        StringBuilder out = new StringBuilder(
+            "marionette drives a running GTNH game. Each command prints one JSON object, and exits non-zero when it"
+                + " says \"ok\":false.\n\n"
+                + "marionette [options] [@TARGET] <command> [--arg value ...]\n"
+                + "marionette session [--quiet]     run commands from stdin, one a line\n"
+                + "marionette help <command> ...    arguments, what it returns and a real reply, several at once is fine\n"
+                + "marionette help <group>          what each command in it is for, help all for every group\n"
+                + "marionette help options          --dir, --fields, @TARGET, sessions and time limits\n\n");
+        out.append(commandNames());
+        return out.toString();
+    }
+
+    /** Every command's name, a line for each group. */
+    public static String commandNames() {
         StringBuilder out = new StringBuilder();
-        out.append("marionette: drive a running GTNH client over its control socket\n\n");
-        out.append(
-            "Usage: marionette [--dir GAME_DIR] [--timeout SECONDS] [--stall SECONDS] [--take-over] [--fields PATHS] [@TARGET] <command> [--arg value ...]\n");
-        out.append("       --fields player.x,screen, before the command or among its args, prints only those values\n");
-        out.append("       of an ok reply, paths as expect takes them. A failure always prints whole.\n");
-        out.append(
-            "       marionette session     read commands from stdin, one JSON reply per line. It stops at the\n");
-        out.append("       first failure, --keep-going runs on. --quiet prints only failures, lines with --fields\n");
-        out.append("       and a last line with how many commands ran. Lines starting with # are comments.\n");
-        out.append(
-            "       MARIONETTE_MAX_BLOCK_SECONDS is the longest one run may block, for whoever runs it with a\n");
-        out.append("       time limit of their own: launch and wait-for then answer still_waiting with the commands\n");
-        out.append("       to carry on, a default --timeout shrinks to fit, and anything else that would block\n");
-        out.append("       longer is refused with too_long. 0 is no limit. Under Claude Code it is 110 unless set,\n");
-        out.append("       otherwise there is none.\n");
-        out.append("       @client, @server or @GAME_DIR picks the game, also at the start of a session line.\n");
-        out.append("       In a session, use @TARGET changes where lines without one go.\n");
-        out.append(
-            "       With MARIONETTE_SESSION set (Claude Code sessions have a name anyway) a game belongs to the\n");
-        out.append("       session that launched it. Others are refused unless they pass --take-over, and launch\n");
-        out.append("       --instance NAME starts a game of their own next to it.\n");
-        out.append("       marionette mcp         serve the command table over MCP on stdio\n");
-        out.append("       marionette help [command]\n");
         for (String group : CommandTable.groups()) {
-            out.append('\n')
-                .append(group)
-                .append(":\n");
+            String separator = group + ": ";
             for (CommandSpec spec : CommandTable.ALL) {
-                if (spec.group.equals(group)) {
-                    out.append(String.format(Locale.ROOT, "  %-16s %s%n", spec.name, spec.summary));
-                }
+                if (!spec.group.equals(group)) continue;
+                out.append(separator)
+                    .append(spec.name);
+                separator = ", ";
             }
+            out.append('\n');
         }
         return out.toString();
+    }
+
+    public static String helpOptions() {
+        return "marionette [--dir GAME_DIR] [--timeout SECONDS] [--stall SECONDS] [--take-over] [--fields PATHS] [@TARGET]"
+            + " <command> [--arg value ...]\n\n"
+            + "--fields player.x,screen  Print only those values of an ok reply, paths as expect takes them. Goes before\n"
+            + "                          the command or among its args. A failure always prints whole.\n"
+            + "@TARGET                   @client, @server or @GAME_DIR picks the game, also at the start of a session\n"
+            + "                          line. In a session, use @TARGET changes where lines without one go.\n"
+            + "session                   Reads commands from stdin, one JSON reply a line, and stops at the first\n"
+            + "                          failure. --keep-going runs on. --quiet prints only failures, lines with\n"
+            + "                          --fields and a last line with how many ran. Lines starting with # are comments.\n"
+            + "mcp                       Serves the commands over MCP on stdio, --all-tools as a tool each.\n\n"
+            + "MARIONETTE_MAX_BLOCK_SECONDS is the longest one run may block, for whoever runs it with a time limit of\n"
+            + "their own: launch and wait-for then answer still_waiting with the commands to carry on, a default\n"
+            + "--timeout shrinks to fit, and anything else that would block longer is refused with too_long. 0 is no\n"
+            + "limit. Under Claude Code it is 110 unless set, otherwise there is none.\n\n"
+            + "With MARIONETTE_SESSION set (Claude Code sessions have a name anyway) a game belongs to the session that\n"
+            + "launched it. Others are refused unless they pass --take-over, and launch --instance NAME starts a game of\n"
+            + "their own next to it.\n";
+    }
+
+    /** A line for each command of a group, or of every group for all. Null when there's no such group. */
+    public static String helpGroup(String name) {
+        StringBuilder out = new StringBuilder();
+        for (String group : CommandTable.groups()) {
+            if (!"all".equalsIgnoreCase(name) && !group.equalsIgnoreCase(name)) continue;
+            out.append(group)
+                .append(":\n");
+            for (CommandSpec spec : CommandTable.ALL) {
+                if (spec.group.equals(group)) out.append("  ")
+                    .append(spec.name)
+                    .append(": ")
+                    .append(oneLine(spec.summary))
+                    .append('\n');
+            }
+        }
+        return out.length() == 0 ? null : out.toString();
+    }
+
+    /** What help says about a word: a command, a group, both when they share a name, or null for neither. */
+    public static String helpFor(String name) {
+        if ("options".equals(name) || "session".equals(name) || "mcp".equals(name)) return helpOptions();
+        CommandSpec spec = CommandTable.get(name);
+        String group = helpGroup(name);
+        if (spec == null) return group;
+        return group == null ? help(spec) : help(spec) + "\n" + group;
     }
 
     public static String help(CommandSpec spec) {
@@ -80,7 +121,7 @@ public final class Docs {
         if (!spec.args.isEmpty()) {
             out.append("\nArguments:\n");
             for (ArgSpec a : spec.args) {
-                out.append(String.format(Locale.ROOT, "  --%-14s %s%s%n", a.name, a.help, suffix(a)));
+                out.append(String.format(Locale.ROOT, "  --%s: %s%s\n", a.name, a.help, suffix(a)));
             }
         }
         if (!spec.oneOf.isEmpty()) {
@@ -96,14 +137,10 @@ public final class Docs {
                 .append('\n');
         }
         if (!spec.failures.isEmpty()) {
-            out.append("\nFails with:\n");
-            for (Map.Entry<String, String> failure : spec.failures.entrySet()) {
-                out.append("  ")
-                    .append(failure.getKey())
-                    .append(": ")
-                    .append(failure.getValue())
-                    .append('\n');
-            }
+            // Only the codes, an error says what it means when it happens
+            out.append("\nFails with: ")
+                .append(String.join(", ", spec.failures.keySet()))
+                .append(". docs/commands.md says when.\n");
         }
         if (!spec.example.isEmpty()) {
             out.append(spec.example.contains("\n") ? "\nExamples:\n  " : "\nExample: ")
@@ -112,7 +149,7 @@ public final class Docs {
         }
         String reply = reply(spec);
         if (reply != null) out.append("\nA reply, long lists cut short:\n  ")
-            .append(reply.replace("\n", "\n  "))
+            .append(Json.write(((Map<?, ?>) Json.parse(reply)).get("result")))
             .append('\n');
         return out.toString();
     }

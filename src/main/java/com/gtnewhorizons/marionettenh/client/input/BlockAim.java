@@ -72,7 +72,9 @@ public final class BlockAim {
         if (block.isAir(world, x, y, z)) {
             throw new CommandException(
                 "bad_target",
-                "there is no block at " + x + " " + y + " " + z + ", only air",
+                world.getChunkFromBlockCoords(x, z)
+                    .isEmpty() ? "the client has no chunk at " + x + " " + y + " " + z + ", tp the player near it first"
+                        : "there is no block at " + x + " " + y + " " + z + ", only air",
                 where(null));
         }
         block.setBlockBoundsBasedOnState(world, x, y, z);

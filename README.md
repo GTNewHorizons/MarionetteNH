@@ -55,6 +55,8 @@ A healthy game logs a few errors while it loads. `--since-launch` leaves those o
 shows them. Two more from joining a world are harmless: NEI's `untranslator.cfg` line, and GTNHLib's "Unable to find
 team for player", which it logs just before making a new player's team.
 
+An agent only needs [AGENTS.md](AGENTS.md), so tell yours to start there rather than reading everything here.
+
 ## What it can do
 
 | | |

@@ -90,10 +90,13 @@ public final class Main {
                 return session(args);
             case "mcp":
                 Budget.stop();
+                boolean allTools = args.remove("--all-tools");
+                if (!args.isEmpty()) return usage("unknown argument for mcp: " + args.get(0));
                 return new McpServer(
                     target == null ? dir : new Targets(dir, timeoutMs).dirFor(target),
                     timeoutMs,
-                    takeOver).run();
+                    takeOver,
+                    allTools).run();
             default:
                 return runOne(command, args);
         }
@@ -147,9 +150,13 @@ public final class Main {
             out.print(Docs.helpIndex());
             return 0;
         }
-        CommandSpec spec = CommandTable.get(args.get(0));
-        if (spec == null) return printFailure("unknown_command", unknownCommand(args.get(0)));
-        out.print(Docs.help(spec));
+        List<String> pages = new java.util.ArrayList<>();
+        for (String name : args) {
+            String page = Docs.helpFor(name);
+            if (page == null) return printFailure("unknown_command", unknownCommand(name));
+            pages.add(page);
+        }
+        out.print(String.join("\n", pages));
         return 0;
     }
 
