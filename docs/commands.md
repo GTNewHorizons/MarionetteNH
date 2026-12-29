@@ -1709,7 +1709,7 @@ Also works on a dedicated server.
 | `--radius` | integer | no | `64` | Kill hostile mobs this many blocks round the player. |
 | `--fly` | boolean | no | `true` | Turn flying on when the player is in the air. On the ground the game turns it off by itself. |
 
-Returns: player, gameMode, flying, onGround, health, difficulty, mobSpawning, killed (the mobs it removed), dimension, x, y, z, airBelow and overVoid, and warnings when there is no ground under the player. Fails with dead when they have to respawn first.
+Returns: player, gameMode, flying, onGround, health, difficulty, mobSpawning, killed (the mobs it removed), dimension, x, y, z, airBelow and overVoid, and warnings when there is no ground under the player. A client answers once its own state shows it too, or warns after 10 seconds. Fails with dead when they have to respawn first.
 
 ```bash
 marionette safe

@@ -1083,6 +1083,14 @@ def verify_lag():
         check((lag.get("connections") or [{}])[0].get("ms") == 300, f"net-lag says what it set ({lag})")
         slow = must("sync").get("ms", 0)
         check(slow >= 600, f"net-lag makes an answer take longer ({before}ms, then {slow}ms)")
+        # safe on a client well behind waits for it, where state used to say survival straight after
+        must("net-lag", "--ms", 1500)
+        must("command", "--text", "gamemode 0 @p")
+        must("sync", "--timeout", 30)
+        check(must("state")["player"]["gameMode"] == "survival", "a lagged client is in survival before safe")
+        safe = must("safe")
+        now = must("state")["player"]["gameMode"]
+        check(now == "creative" and not safe.get("warnings"), f"safe waits until a lagged client is creative too ({now})")
     finally:
         must("net-lag", "--off")
     after = must("sync").get("ms", 9999)

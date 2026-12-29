@@ -86,11 +86,57 @@ final class ServerSideCommands extends ClientCommands {
         return out;
     }
 
-    /** A singleplayer server takes the client's own difficulty option each time the player changes dimension. */
+    /** How long safe waits for this client to hear what the server did. */
+    private static final long CATCH_UP_MS = 10_000;
+
+    /**
+     * The server's safe, then a wait until this client has caught up. Just after joining a full pack it can be seconds
+     * behind, and a state read then still said survival.
+     */
     Object safe(Map<String, Object> args) {
-        Object run = server("safe", withTarget("safe", args));
+        Deferred fromServer = server("safe", withTarget("safe", args));
+        // A singleplayer server takes the client's own difficulty option each time the player changes dimension
         if (mc.isIntegratedServerRunning()) mc.gameSettings.difficulty = EnumDifficulty.PEACEFUL;
-        return run;
+        return new Deferred() {
+
+            private Map<String, Object> reply;
+            private long giveUpAt;
+
+            @Override
+            @SuppressWarnings("unchecked")
+            public Object poll(Phase phase) throws Exception {
+                if (reply == null) {
+                    reply = (Map<String, Object>) fromServer.poll(phase);
+                    if (reply == null) return null;
+                    giveUpAt = System.currentTimeMillis() + CATCH_UP_MS;
+                }
+                if (caughtUp(reply)) return reply;
+                // Neither of these lets the client read what the server sent
+                boolean stopped = mc.isGamePaused() || runtime.ticks.frozen();
+                if (!stopped && System.currentTimeMillis() < giveUpAt) return null;
+                List<Object> warnings = new ArrayList<>();
+                if (reply.get("warnings") instanceof List<?>already) warnings.addAll(already);
+                warnings.add(
+                    "the server has done this but the client hasn't caught up yet, so state can still show the old game"
+                        + " mode or health");
+                reply.put("warnings", warnings);
+                return reply;
+            }
+
+            @Override
+            public void cancel() {
+                fromServer.cancel();
+            }
+        };
+    }
+
+    /** Whether this client shows the game mode and health safe gave its player. True for anyone else's player. */
+    private boolean caughtUp(Map<String, Object> safe) {
+        if (mc.thePlayer == null || mc.playerController == null) return true;
+        if (!mc.thePlayer.getCommandSenderName()
+            .equals(safe.get("player"))) return true;
+        return mc.playerController.isInCreativeMode()
+            && mc.thePlayer.getHealth() >= ((Number) safe.get("health")).doubleValue() - 0.01;
     }
 
     Object packets(Map<String, Object> args) {
