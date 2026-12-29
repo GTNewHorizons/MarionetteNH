@@ -41,7 +41,6 @@ public final class JfrProfile implements Deferred {
         this.thread = thread;
         this.top = top;
         long now = System.currentTimeMillis();
-        stopAt = now + (long) (seconds * 1000);
         deadline = now + (long) (timeout * 1000);
         File folder = new File(new File(gameDir, "marionette"), "profiles");
         folder.mkdirs();
@@ -69,6 +68,9 @@ public final class JfrProfile implements Deferred {
         withPeriod.invoke(enable.invoke(recording, "jdk.NativeMethodSample"), Duration.ofMillis(1));
         recordingClass.getMethod("start")
             .invoke(recording);
+        // The first recording in a JVM can take seconds to start, which would use up a short one before it sampled
+        // anything
+        stopAt = System.currentTimeMillis() + (long) (seconds * 1000);
     }
 
     @Override
