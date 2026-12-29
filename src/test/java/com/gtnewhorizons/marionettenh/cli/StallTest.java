@@ -79,6 +79,8 @@ class StallTest {
 
         final ServerSocket server = new ServerSocket(0, 50, InetAddress.getLoopbackAddress());
         volatile long lastFrameMsAgo = 10;
+        /** How many probes see an old frame before the game draws the next one. */
+        volatile int staleProbes;
         final List<String> probes = new ArrayList<>();
         final Thread thread;
 
@@ -118,7 +120,8 @@ class StallTest {
                 }
                 Map<String, Object> result = new LinkedHashMap<>();
                 if ("hello".equals(cmd)) {
-                    result.putAll(hello(lastFrameMsAgo));
+                    result.putAll(hello(staleProbes > 0 ? 5_000 : lastFrameMsAgo));
+                    if (staleProbes > 0) staleProbes--;
                 } else {
                     Map<String, Object> row = new LinkedHashMap<>();
                     row.put("name", "Client thread");
@@ -222,6 +225,23 @@ class StallTest {
             assertTrue(((String) error.get("message")).contains("for wait-for"));
             List<?> threads = (List<?>) error.get("threads");
             assertEquals("BLOCKED", ((Map<?, ?>) threads.get(0)).get("state"));
+        }
+    }
+
+    /** A long command has just ended and the next frame isn't drawn yet, so the last one is still old. */
+    @Test
+    void oneOldFrameIsNotAStall() throws Exception {
+        try (FakeGame game = new FakeGame(socket -> {
+            new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8)).readLine();
+            Thread.sleep(700);
+            write(socket.getOutputStream(), reply(1, "after the busy command"));
+        })) {
+            game.staleProbes = 1;
+            try (Connection connection = new Connection(game.control())) {
+                Map<String, Object> reply = connection.call("state", new LinkedHashMap<>(), 30_000);
+                assertEquals(Boolean.TRUE, reply.get("ok"), reply.toString());
+            }
+            assertEquals(0, game.staleProbes, "a probe did see the old frame");
         }
     }
 

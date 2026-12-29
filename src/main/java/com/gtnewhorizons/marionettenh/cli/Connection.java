@@ -50,6 +50,12 @@ public final class Connection implements Closeable {
     /** How often a call waiting for its reply checks the game is still running. */
     static long probeEveryMs = 5_000;
 
+    /**
+     * How soon a game that looks hung is checked again. Right after a long command the last frame is still old until
+     * the next one is drawn, so one look isn't enough.
+     */
+    private static final long CONFIRM_MS = 1_000;
+
     private static final String[] SLOW_FRAMES = { "launchIntegratedServer", "func_71371_a", "refreshResources",
         "func_110436_a", "loadWorld", "func_71353_a" };
 
@@ -137,10 +143,12 @@ public final class Connection implements Closeable {
     private Map<String, Object> readReply(long deadline, String command) throws IOException {
         ByteArrayOutputStream line = new ByteArrayOutputStream();
         long noAnswerSince = 0;
+        boolean suspect = false;
         while (true) {
             long left = deadline - System.currentTimeMillis();
             if (left <= 0) throw new SocketTimeoutException("no reply from the game in time");
-            socket.setSoTimeout((int) Math.max(1, Math.min(left, probeEveryMs)));
+            long wait = suspect ? Math.min(probeEveryMs, CONFIRM_MS) : probeEveryMs;
+            socket.setSoTimeout((int) Math.max(1, Math.min(left, wait)));
             try {
                 int b;
                 while ((b = in.read()) != -1) {
@@ -160,7 +168,8 @@ public final class Connection implements Closeable {
                 }
                 Map<String, Object> stalled = Stall
                     .check(hello, noAnswerSince == 0 ? 0 : now - noAnswerSince, stallLimitMs);
-                if (stalled != null) return Stall.reply(stalled, command, this::probe);
+                if (stalled != null && suspect) return Stall.reply(stalled, command, this::probe);
+                suspect = stalled != null;
             }
         }
     }
