@@ -117,7 +117,8 @@ public class ScriptTest {
 
     @Test
     void timedCodeComesBackAsItsSpread() throws Exception {
-        Map<?, ?> samples = (Map<?, ?>) run("time(\"new\", () -> new byte[1000]);", "warmup=20 millis=20")
+        // Until the JIT gets to it each call allocates 16 bytes more, and 20 ms was too short on a busy machine
+        Map<?, ?> samples = (Map<?, ?>) run("time(\"new\", () -> new byte[1000]);", "warmup=500 millis=20")
             .get("samples");
         Map<?, ?> bytes = (Map<?, ?>) samples.get("new allocated");
         assertEquals(1016.0, (Double) bytes.get("median"), 8);
