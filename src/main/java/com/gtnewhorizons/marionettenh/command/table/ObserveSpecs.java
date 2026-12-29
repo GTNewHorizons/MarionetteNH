@@ -138,7 +138,8 @@ public final class ObserveSpecs {
             .arg(string("type", "Only this event type."))
             .returns(
                 "events, next (pass as since to continue) and dropped (true when the ring buffer overran your"
-                    + " cursor).")
+                    + " cursor). A chat event has local when client code printed the line rather than the server"
+                    + " sending it.")
             .example("marionette events --since 42")
             .build(),
         CommandSpec.of("logs", CommandTable.OBSERVE, "Tail a game log, or read the newest crash report.")
@@ -334,7 +335,7 @@ public final class ObserveSpecs {
                         + " clicked, and that slot's tooltip then covers the stack count.").def(Boolean.FALSE))
             .atMostOneOf("hover", "no-hover")
             .returns(
-                "path, width, height, bytes and the open screen, with a warning when there is one, and hoveredSlot when the mouse is on a stack. With count or a colour: region, total, matched, fraction and the mean colour of the region."
+                "path, width, height, bytes and the open screen, hoveredSlot when the mouse is on a stack, and a warning when a tooltip, the chat or the pause menu got into the shot. With count or a colour: region, total, matched, fraction and the mean colour of the region."
                     + " With diff: same, different, fraction, maxDelta, meanDelta, the box around what changed, and image,"
                     + " a copy with the changed pixels in magenta.")
             .example("marionette screenshot --name after-click")

@@ -89,8 +89,9 @@ final class AimCommands extends ClientCommands {
             if (mc.currentScreen != null)
                 throw new CommandException("screen_open", "close " + screenName() + " first, with close");
             this.use = use;
-            net.minecraft.client.settings.KeyBinding binding = use ? mc.gameSettings.keyBindUseItem
-                : mc.gameSettings.keyBindAttack;
+            net.minecraft.client.settings.KeyBinding binding = !use ? mc.gameSettings.keyBindAttack
+                : Boolean.TRUE.equals(args.get("pick")) ? mc.gameSettings.keyBindPickBlock
+                    : mc.gameSettings.keyBindUseItem;
             code = binding.getKeyCode();
             if (code == 0) {
                 throw new CommandException(

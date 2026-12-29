@@ -778,7 +778,7 @@ MCP tool: `events`
 | `--limit` | integer | no | `200` | Most events to return. |
 | `--type` | string | no |  | Only this event type. |
 
-Returns: events, next (pass as since to continue) and dropped (true when the ring buffer overran your cursor).
+Returns: events, next (pass as since to continue) and dropped (true when the ring buffer overran your cursor). A chat event has local when client code printed the line rather than the server sending it.
 
 ```bash
 marionette events --since 42
@@ -975,7 +975,7 @@ MCP tool: `screenshot`
 
 Give at most one of `hover`, `no-hover`.
 
-Returns: path, width, height, bytes and the open screen, with a warning when there is one, and hoveredSlot when the mouse is on a stack. With count or a colour: region, total, matched, fraction and the mean colour of the region. With diff: same, different, fraction, maxDelta, meanDelta, the box around what changed, and image, a copy with the changed pixels in magenta.
+Returns: path, width, height, bytes and the open screen, hoveredSlot when the mouse is on a stack, and a warning when a tooltip, the chat or the pause menu got into the shot. With count or a colour: region, total, matched, fraction and the mean colour of the region. With diff: same, different, fraction, maxDelta, meanDelta, the box around what changed, and image, a copy with the changed pixels in magenta.
 
 ```bash
 marionette screenshot --name after-click
@@ -989,8 +989,7 @@ marionette screenshot --name after-click
     "width": 854,
     "height": 480,
     "bytes": 104179,
-    "screen": "net.minecraft.client.gui.inventory.GuiChest",
-    "warning": "net.minecraft.client.gui.inventory.GuiChest was open, so it's in the shot"
+    "screen": "net.minecraft.client.gui.inventory.GuiChest"
   }
 }
 ```
@@ -1341,6 +1340,7 @@ MCP tool: `use`
 | `--z` | integer | no |  | Block z, with x and y. |
 | `--side` | string | no |  | Face to use: down, up, north, south, west, east or 0 to 5. Default is any face you can see. |
 | `--move` | boolean | no | `false` | When the block can't be clicked from here (out of reach, behind something, or the face points away), teleport to a free spot in front of the face first, flying if you can. Singleplayer only. |
+| `--pick` | boolean | no | `false` | Middle click (pick block) instead, which some tools act on. |
 | `--with` | string | no |  | Keys held during the click, comma separated, such as LSHIFT to sneak. |
 | `--expect-screen` | string | no |  | After the click, wait for this screen to open, as wait-for --screen takes it (none for a screen to close). Fails with screen_not_opened when it doesn't, or problem_logged when something threw meanwhile. |
 | `--screen-ticks` | integer | no | `100` | Client ticks to wait for --expect-screen. |
@@ -3042,6 +3042,15 @@ Give exactly one of `code`, `file`.
 Returns: value (what the script returned), printed, checks, samples (from time and sample: median, mean, min, p95, max), ms, and compileSeconds when it had to be compiled. Fails with compile_failed and the errors by line, script_failed and the trace, or check_failed.
 
 ```bash
+cat > Count.java <<'E'
+import com.gtnewhorizons.marionettenh.common.script.Script;
+public class Count extends Script {
+    public Object run() {
+        return world(0).loadedTileEntityList.size();
+    }
+}
+E
+marionette run --file Count.java
 marionette run --code 'world(0).loadedTileEntityList.size()'
 marionette run --file MachineCost --args 'dim=0 top=5'
 ```
@@ -3079,7 +3088,7 @@ marionette side-check --diff origin/master...
 
 ### `hotswap`
 
-Swap rebuilt classes into the running game, so a code change doesn't cost a relaunch. They go through the same transformers a normal load does, and changed mixins are reloaded and their targets rebuilt. Method bodies, plus new private static methods and lambdas on Java 8. A new field or other new method still needs a relaunch.
+Swap rebuilt classes into the running game, so a code change doesn't cost a relaunch. They go through the same transformers a normal load does, and changed mixins are reloaded and their targets rebuilt. Method bodies, plus new private static methods and lambdas on Java 8. A new field or other new method still needs a relaunch. Classes only, not lang files or textures.
 
 MCP tool: `hotswap`
 

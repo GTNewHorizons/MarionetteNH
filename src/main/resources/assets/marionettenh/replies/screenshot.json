@@ -5,7 +5,6 @@
     "width": 854,
     "height": 480,
     "bytes": 104179,
-    "screen": "net.minecraft.client.gui.inventory.GuiChest",
-    "warning": "net.minecraft.client.gui.inventory.GuiChest was open, so it's in the shot"
+    "screen": "net.minecraft.client.gui.inventory.GuiChest"
   }
 }

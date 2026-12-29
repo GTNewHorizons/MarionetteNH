@@ -211,8 +211,23 @@ public final class Main {
         if ("expect".equals(command)) return print(Expectations.check(null, args));
         try (Targets targets = new Targets(dir, timeoutMs, takeOver)) {
             targets.streamTo(line -> out.println(Json.write(line)));
-            return print(Fields.pick(targets.call(target, spec, args), paths));
+            return print(withoutId(Fields.pick(targets.call(target, spec, args), paths)));
         }
+    }
+
+    /** The socket's request id is no use to a reader: one command can take several requests. */
+    private static Map<String, Object> withoutId(Map<String, Object> reply) {
+        Map<String, Object> out = new LinkedHashMap<>(reply);
+        out.remove("id");
+        return out;
+    }
+
+    /** A session's reply, starting with the input line it answers. */
+    private static Map<String, Object> numbered(Map<String, Object> reply, long line) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("line", line);
+        out.putAll(withoutId(reply));
+        return out;
     }
 
     private int printFailure(String code, String message) {
@@ -284,12 +299,14 @@ public final class Main {
                     badFields = e.getMessage();
                 }
                 // A quiet session prints a reply only when it failed or the line asked for some of it.
-                Emitter emitter = quiet && paths == null ? this::quietly : this::print;
+                Emitter printer = quiet && paths == null ? this::quietly : this::print;
+                long at = number;
+                Emitter emitter = reply -> printer.emit(numbered(reply, at));
                 if (paths == null) paths = fields;
                 if (badFields != null) {
-                    failed = print(last = failure("bad_args", badFields));
+                    failed = print(numbered(last = failure("bad_args", badFields), at));
                 } else if (tokens.isEmpty()) {
-                    failed = print(last = failure("bad_args", "no command after " + target));
+                    failed = print(numbered(last = failure("bad_args", "no command after " + target), at));
                 } else {
                     String command = tokens.remove(0);
                     if ("exit".equals(command) || "quit-session".equals(command)) {
@@ -301,7 +318,9 @@ public final class Main {
                     if ("use".equals(command) && !tokens.isEmpty() && Targets.isTarget(tokens.get(0))) {
                         if (tokens.size() != 1) {
                             failed = print(
-                                last = failure("bad_args", "use @client, use @server or use @<game folder>"));
+                                numbered(
+                                    last = failure("bad_args", "use @client, use @server or use @<game folder>"),
+                                    at));
                         } else {
                             current = tokens.get(0);
                             Map<String, Object> result = new LinkedHashMap<>();

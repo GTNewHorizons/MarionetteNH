@@ -10,7 +10,7 @@ enough, grep the guide for the word you're after. Changing Marionette itself? Se
 ## Set up
 
 `bin/marionette version` answers when there's a release. If not, build one: `python3 scripts/release.py --skip-tests`,
-about a minute, or many the first time, so run it in the background. Any Java from 8 up on the `PATH` will do.
+about a minute, or many the first time, so run it in the background. On Windows it's `python`. Any Java from 8 up on the `PATH` will do.
 
 ## A test, start to finish
 
@@ -51,6 +51,7 @@ marionette stop
 - Next to a long step run `marionette --dir <game folder> monitor --until trouble,exited` in the background, started
   before `launch`. It says at once when a launch dies, or the game crashes, hangs or sits idle.
 - `alerts` on a reply means a death, crash, disconnect or error screen. Read it before carrying on.
+- Two logged errors are harmless: NEI's `untranslator.cfg` and GTNHLib's "Unable to find team for player".
 - A script has to stop at a failed `launch`. A `session` stops at its first failure by itself.
 - After a click the mouse stays on that slot, and its tooltip covers the stack. `screenshot --no-hover` moves it off.
 - A server with nobody on it stops ticking tile entities after a minute. `chunk-load` keeps a test area going.

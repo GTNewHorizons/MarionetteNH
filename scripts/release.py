@@ -454,6 +454,14 @@ def install_hooks():
 
 
 def main(argv):
+    if "--help" in argv or "-h" in argv:
+        print(__doc__.strip())
+        return 0
+    known = {"--install-hooks", "--status", "--background", "--retry", "--skip-tests"}
+    unknown = [arg for arg in argv if arg not in known]
+    if unknown:
+        say("unknown argument " + " ".join(unknown) + ", --help lists them")
+        return 2
     if "--install-hooks" in argv:
         return install_hooks()
     if "--status" in argv:

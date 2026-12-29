@@ -26,7 +26,7 @@ Everything is under `src/main/java/com/gtnewhorizons/marionettenh`:
   and `network` use nothing from `client`. `PackagesTest` checks both.
 - The mixins are an inject on `TileEntityRendererDispatcher` for `render-list`, which costs a static boolean read per
   draw when nothing is recording, one on `MouseHelper` so `input-lock` can stop the game grabbing or warping the cursor,
-  and one on `NetworkSystem` that fixes a vanilla race which now and then left a singleplayer world loading for ever.
+  one on `GuiNewChat` so `events` has the lines client code prints, and one on `NetworkSystem` that fixes a vanilla race which now and then left a singleplayer world loading for ever.
   The coremod also loads RenderDoc before the window opens when `launch --renderdoc` asks for it.
 
 ## Real input

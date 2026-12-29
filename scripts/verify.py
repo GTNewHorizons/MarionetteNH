@@ -702,6 +702,16 @@ def verify_world_interaction():
     must("key", "--key", "ESCAPE")
     must("wait-for", "--screen", "none", "--timeout", 10)
 
+    since = must("state")["eventCursor"]
+    must("chat-print", "--json", '{"text":"printed here"}')
+    must("command", "--text", "say from the server")
+    must("sync")
+    lines = [e["data"] for e in must("events", "--since", since, "--type", "chat")["events"]]
+    check([line.get("local", False) for line in lines if "printed here" in line["text"]] == [True],
+          "events has a line client code printed, once and marked local")
+    check([line.get("local", False) for line in lines if "from the server" in line["text"]] == [False],
+          "events has a line from the server once, not marked local")
+
     must("chat", "--text", "/setblock ~ ~-1 ~ minecraft:dirt")
     must("wait-for", "--ticks", 10, "--timeout", 30)
     before = must("look", "--pitch", 90).get("target") or {}

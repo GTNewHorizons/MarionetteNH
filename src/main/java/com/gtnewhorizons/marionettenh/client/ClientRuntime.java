@@ -56,6 +56,8 @@ public final class ClientRuntime {
 
     private final Minecraft mc = Minecraft.getMinecraft();
     public final EventLog events = new EventLog();
+    /** The chat event whose line the chat window prints next. */
+    private ClientChatReceivedEvent lastChat;
     public final TickControl ticks = new TickControl(this::pumpServerSide);
     public final InputDriver input = new InputDriver();
     public final Trouble trouble = new Trouble(mc, events);
@@ -92,6 +94,7 @@ public final class ClientRuntime {
         ServerRuntime.setScriptCommands(server);
         server.setAlerts(trouble::drain);
         server.setOpenTrouble(() -> trouble.open);
+        ChatTrace.listen(this::onChatPrinted);
     }
 
     public void start() {
@@ -352,8 +355,21 @@ public final class ClientRuntime {
                         .getName()));
     }
 
+    /** A line printed by client code. One from the server has been through onChat just before. */
+    private void onChatPrinted(net.minecraft.util.IChatComponent line) {
+        ClientChatReceivedEvent received = lastChat;
+        lastChat = null;
+        if (received != null && received.message == line) return;
+        Map<String, Object> data = data(
+            "text",
+            EnumChatFormatting.getTextWithoutFormattingCodes(line.getUnformattedText()));
+        data.put("local", Boolean.TRUE);
+        event("chat", data);
+    }
+
     @SubscribeEvent
     public void onChat(ClientChatReceivedEvent event) {
+        lastChat = event;
         String text = event.message == null ? "" : event.message.getUnformattedText();
         Map<String, Object> data = data("text", EnumChatFormatting.getTextWithoutFormattingCodes(text));
         String failure = commandFailure(event.message);

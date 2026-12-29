@@ -71,6 +71,7 @@ final class RenderCommands extends ClientCommands {
             private boolean hudWasHidden;
             private boolean hudChanged;
             private String screen;
+            private boolean menuOpen;
             private Slot hovered;
             private boolean hovering;
             // The first frames after a move can still draw the mouse where it was.
@@ -120,6 +121,8 @@ final class RenderCommands extends ClientCommands {
                 if (!saved) {
                     saved = true;
                     screen = screenName();
+                    menuOpen = mc.currentScreen instanceof net.minecraft.client.gui.GuiChat
+                        || mc.currentScreen instanceof net.minecraft.client.gui.GuiIngameMenu;
                     hovered = StateCommands.hoveredSlot(mc.currentScreen);
                     file.delete();
                     ScreenShotHelper
@@ -139,15 +142,16 @@ final class RenderCommands extends ClientCommands {
                 out.put("bytes", file.length());
                 out.put("screen", screen);
                 // A chat or menu left open by accident spoils a whole batch of comparison shots, and a click leaves the
-                // mouse on its slot, where the tooltip hides the stack the shot was for.
-                if (screen != null) {
-                    String warning = screen + " was open, so it's in the shot";
-                    if (hovered != null && hovered.getHasStack()) {
-                        out.put("hoveredSlot", (long) hovered.slotNumber);
-                        warning += ". The mouse is on slot " + hovered.slotNumber
-                            + ", so its tooltip is too, --no-hover moves it off first";
-                    }
-                    out.put("warning", warning);
+                // mouse on its slot, where the tooltip hides the stack the shot was for. Any other screen was most
+                // likely the point of the shot, and screen names it.
+                if (hovered != null && hovered.getHasStack()) {
+                    out.put("hoveredSlot", (long) hovered.slotNumber);
+                    out.put(
+                        "warning",
+                        "the mouse is on slot " + hovered.slotNumber
+                            + ", so its tooltip is in the shot, --no-hover moves it off first");
+                } else if (menuOpen) {
+                    out.put("warning", screen + " was open, so it's in the shot");
                 }
                 if (counting != null) {
                     java.awt.image.BufferedImage image;

@@ -114,6 +114,11 @@ public final class CodeSpecs {
                     + " p95, max), ms, and compileSeconds when it had to be compiled. Fails with compile_failed and the"
                     + " errors by line, script_failed and the trace, or check_failed.")
             .onDedicated()
+            .example(
+                "cat > Count.java <<'E'\nimport com.gtnewhorizons.marionettenh.common.script.Script;\n"
+                    + "public class Count extends Script {\n    public Object run() {\n"
+                    + "        return world(0).loadedTileEntityList.size();\n    }\n}\nE\n"
+                    + "marionette run --file Count.java")
             .example("marionette run --code 'world(0).loadedTileEntityList.size()'")
             .example("marionette run --file MachineCost --args 'dim=0 top=5'")
             .build(),
@@ -197,7 +202,7 @@ public final class CodeSpecs {
                 "Swap rebuilt classes into the running game, so a code change doesn't cost a relaunch. They go through"
                     + " the same transformers a normal load does, and changed mixins are reloaded and their targets"
                     + " rebuilt. Method bodies, plus new private static methods and lambdas on Java 8. A new field or"
-                    + " other new method still needs a relaunch.")
+                    + " other new method still needs a relaunch. Classes only, not lang files or textures.")
             .arg(
                 string(
                     "from",

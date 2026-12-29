@@ -10,6 +10,9 @@ public enum Mixins implements IMixins {
     RENDER_LIST(new MixinBuilder("render-list: see every special renderer draw")
         .addClientMixins("MixinTileEntityRendererDispatcher")
         .setPhase(Phase.EARLY)),
+    CHAT_EVENTS(
+        new MixinBuilder("events: see the chat lines client code prints itself").addClientMixins("MixinGuiNewChat")
+            .setPhase(Phase.EARLY)),
     INPUT_LOCK(new MixinBuilder("input-lock: keep the game from grabbing or warping the mouse")
         .addClientMixins("MixinMouseHelper")
         .setPhase(Phase.EARLY)),

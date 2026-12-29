@@ -59,6 +59,15 @@ class SessionTest {
     }
 
     @Test
+    void repliesSayWhichLineTheyAnswer(@TempDir File dir) throws Exception {
+        List<Map<String, Object>> replies = replies(
+            session(dir, "# a comment\nfrobnicate\n\nstate --nonsense 1\nstate --fields\n", "--keep-going"));
+        List<Long> lines = new ArrayList<>();
+        for (Map<String, Object> reply : replies) lines.add(((Number) reply.get("line")).longValue());
+        assertEquals(Arrays.asList(2L, 4L, 5L), lines);
+    }
+
+    @Test
     void stopsAtTheFirstFailure(@TempDir File dir) throws Exception {
         Object[] run = session(dir, "frobnicate\nnever-reached\nexpect --ok true\n");
         assertEquals(1, run[0]);
@@ -181,7 +190,7 @@ class SessionTest {
         // The wanted failure, the line that asked for a field, and the summary.
         assertEquals(3, replies.size(), String.valueOf(replies));
         assertEquals("unknown_command", code(replies.get(0)));
-        assertEquals("{\"ok\":true,\"result\":{\"held\":true}}", Json.write(replies.get(1)));
+        assertEquals("{\"line\":3,\"ok\":true,\"result\":{\"held\":true}}", Json.write(replies.get(1)));
         assertEquals(
             3L,
             ((Number) asMap(

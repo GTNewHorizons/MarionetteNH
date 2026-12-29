@@ -11,6 +11,9 @@ root="$(dirname "$0")/.."
 release="$(cat "$root/releases/current" 2>/dev/null)"
 if [ -n "$release" ] && [ -f "$root/releases/$release/marionette.jar" ]; then
     jar="$root/releases/$release/marionette.jar"
+elif [ ! -f "$root/build/cli/marionette.jar" ]; then
+    echo '{"ok":false,"error":{"code":"no_release","message":"no release built yet, run: python scripts/release.py --skip-tests (in the MarionetteNH folder, a minute, or many the first time)"}}'
+    exit 1
 else
     echo "marionette: no release in releases yet, running the working tree build. python scripts/release.py makes one." >&2
     jar="$root/build/cli/marionette.jar"
