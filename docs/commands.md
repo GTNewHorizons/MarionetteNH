@@ -146,6 +146,7 @@ such as `slots[0].item.count`.
 
 - [`perf`](#perf) Measure the running game for a few seconds: frame times, server tick times, GC, allocation and what's loaded.
 - [`profile`](#profile) Sample where a thread spends its time and return the hottest methods.
+- [`flyby`](#flyby) Run Angelica's Flyby, a fixed camera path from where the player stands, and return its frame times.
 - [`compare`](#compare) Run one command on two servers in turns and compare every number in the replies.
 
 **Render**
@@ -3224,6 +3225,32 @@ Returns: mode, path to the file (folded stacks for wall, .jfr for cpu), samples,
 
 ```bash
 marionette profile --seconds 20
+```
+
+### `flyby`
+
+Run Angelica's Flyby, a fixed camera path from where the player stands, and return its frame times. For whether a change makes rendering faster: every run flies the same path with time and weather frozen, so run it on each build from the same spot. Runs on one build still vary, by 20 percent when tried with other games open, so close those and compare several runs of each. perf measures the game as it is instead. In singleplayer the world stops saving until you leave it.
+
+MCP tool: `flyby`
+
+| Argument | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `--route` | pan \| straight \| circuit \| static | no | `pan` | pan turns on the spot, straight flies ahead, circuit flies a square and static stands still. |
+| `--length` | integer | no |  | How far: degrees for pan (720 if left out), blocks for straight (512), blocks a side for circuit (128), ticks for static (600). |
+| `--speed` | number | no |  | Blocks a tick for straight and circuit, 0.5 if left out. |
+| `--warmup` | integer | no | `400` | Ticks to wait at the start before measuring, for chunks to load and build. |
+| `--timeout` | number | no | `120` | Cancel it after this many seconds. One that can't finish in time is refused before it starts. |
+
+Returns: route, length, unit, ticks and warmupTicks. frames (count, seconds, perSecond, avgMs, p50Ms, p99Ms, maxMs), legs with the same for each side and turn of a circuit, alloc and cpu per frame, for the client thread and the whole process, gc, config (render backend, frame pacing, vsync), worldSavingOff, warnings (what makes runs hard to compare, such as not being in creative) and summary, the line Angelica logged. An older Angelica measures less.
+
+Fails with:
+
+- `needs_angelica`: Angelica isn't loaded, or is older than Flyby.
+- `tooling_off`: Outside a dev run Flyby needs launch --jvm -Dangelica.debug.tooling=true.
+- `cancelled`: It stopped early: someone cancelled it or left the world.
+
+```bash
+marionette flyby --route straight --length 256
 ```
 
 ### `compare`

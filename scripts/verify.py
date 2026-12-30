@@ -510,7 +510,14 @@ def verify_new():
         borders_after = must("f3", "--id", "minecraft:chunk_borders")["entries"][0]["enabled"]
         check(borders_before != borders_after, f"F3+G through key --with toggles Angelica's chunk borders ({borders_before} -> {borders_after})")
         must("key", "--key", "G", "--with", "F3")
+        flown = mar("flyby", "--route", "static", "--length", 40, "--warmup", 20)
+        if flown.get("ok"):
+            run = flown["result"]
+            check(run["frames"]["count"] > 0 and run["frames"]["p99Ms"] > 0, f"flyby measures frames ({run['summary']})")
+        else:
+            check(flown["error"]["code"] == "tooling_off", f"flyby says when Angelica's tooling is off ({flown['error']})")
     else:
+        check(mar("flyby").get("error", {}).get("code") == "needs_angelica", "flyby without Angelica is a clean error")
         missing = mar("f3")
         check(not missing.get("ok") and missing["error"]["code"] == "needs_angelica", "f3 without Angelica is a clean error")
 

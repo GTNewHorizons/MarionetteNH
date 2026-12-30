@@ -72,7 +72,7 @@ An agent only needs [AGENTS.md](AGENTS.md), so tell yours to start there rather 
 | Compare | `compare` two servers, for whether a build or a setting makes a difference |
 | Time | freeze, step, or run a test area at many times the speed |
 | Your own code | `run` any Java inside the game, for whatever has no command: loops, custom checks, timing one call |
-| Code | `hotswap` a changed method in seconds, `side-check` for client code on a server, `link-scan` jars before a launch, `perf` and `profile` |
+| Code | `hotswap` a changed method in seconds, `side-check` for client code on a server, `link-scan` jars before a launch, `perf`, `profile` and Angelica's `flyby` |
 | Wait | `wait-for` a screen, log line, value or file, `sync` with the server, `monitor` for crashes and hangs |
 
 ## Habits that save the most time

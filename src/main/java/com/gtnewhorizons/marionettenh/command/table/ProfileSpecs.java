@@ -58,6 +58,40 @@ public final class ProfileSpecs {
             .example("marionette profile --seconds 20")
             .build(),
         CommandSpec.of(
+            "flyby",
+            CommandTable.PROFILE,
+            "Run Angelica's Flyby, a fixed camera path from where the player stands, and return its frame times. For whether a change makes rendering faster: every run flies the same path with time and weather frozen, so run it on each build from the same spot. Runs on one build still vary, by 20 percent when tried with other games open, so close those and compare several runs of each. perf measures the game as it is instead. In singleplayer the world stops saving until you leave it.")
+            .arg(
+                choice(
+                    "route",
+                    "pan turns on the spot, straight flies ahead, circuit flies a square and static stands still.",
+                    "pan",
+                    "straight",
+                    "circuit",
+                    "static").def("pan"))
+            .arg(
+                integer(
+                    "length",
+                    "How far: degrees for pan (720 if left out), blocks for straight (512), blocks a side for circuit (128), ticks for static (600).")
+                        .range(1, 100000))
+            .arg(number("speed", "Blocks a tick for straight and circuit, 0.5 if left out."))
+            .arg(
+                integer("warmup", "Ticks to wait at the start before measuring, for chunks to load and build.")
+                    .def(400L)
+                    .range(0, 100000))
+            .arg(
+                number(
+                    "timeout",
+                    "Cancel it after this many seconds. One that can't finish in time is refused before it starts.")
+                        .def(120L))
+            .returns(
+                "route, length, unit, ticks and warmupTicks. frames (count, seconds, perSecond, avgMs, p50Ms, p99Ms, maxMs), legs with the same for each side and turn of a circuit, alloc and cpu per frame, for the client thread and the whole process, gc, config (render backend, frame pacing, vsync), worldSavingOff, warnings (what makes runs hard to compare, such as not being in creative) and summary, the line Angelica logged. An older Angelica measures less.")
+            .fails("needs_angelica", "Angelica isn't loaded, or is older than Flyby.")
+            .fails("tooling_off", "Outside a dev run Flyby needs launch --jvm -Dangelica.debug.tooling=true.")
+            .fails("cancelled", "It stopped early: someone cancelled it or left the world.")
+            .example("marionette flyby --route straight --length 256")
+            .build(),
+        CommandSpec.of(
             "compare",
             CommandTable.PROFILE,
             "Run one command on two servers in turns and compare every number in the replies. For whether a build, a config or a JVM flag makes a difference. Both are frozen, so one stands still while the other works, and the one that's behind is stepped until both worlds are on the same tick. Give both a copy of the same world and the same things to load. Two launches of the same server can differ by up to 10 percent on a big base, so relaunch and compare again before trusting a small change.")

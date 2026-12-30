@@ -13,6 +13,7 @@ import com.gtnewhorizons.marionettenh.common.command.ServerCommands;
 import com.gtnewhorizons.marionettenh.common.inspect.LiveArgs;
 import com.gtnewhorizons.marionettenh.common.script.ScriptRunner;
 import com.gtnewhorizons.marionettenh.compat.angelica.AngelicaF3;
+import com.gtnewhorizons.marionettenh.compat.angelica.AngelicaFlyby;
 import com.gtnewhorizons.marionettenh.log.LogReader;
 import com.gtnewhorizons.marionettenh.log.WaitGuard;
 import com.gtnewhorizons.marionettenh.network.Dispatcher.Deferred;
@@ -124,6 +125,7 @@ public final class GameCommands extends ClientCommands {
         h.put("run", this::run);
         h.put("render-list", render::renderList);
         h.put("f3", AngelicaF3::run);
+        h.put("flyby", args -> AngelicaFlyby.run(args, mc.mcDataDir, runtime.ticks.frozen()));
         h.put("capture-frame", render::captureFrame);
         return h;
     }

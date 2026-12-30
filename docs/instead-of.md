@@ -17,7 +17,8 @@ The usual way of doing something in a GTNH dev setup, and the command that does 
 | singleplayer tests to show server code never calls client only code, which they can't (singleplayer strips nothing) | `side-check` in the mod's repo, offline in seconds, `--diff origin/master...` for a review |
 | grep the log in a loop | `wait-for --log REGEX` |
 | wondering if the client got the NBT | `block` shows both sides and the keys that differ |
-| Flyby plus hand-parsing JFR | `perf`, `profile` |
+| typing `/angelica flyby pan` and copying the numbers out of the log | `flyby`, to compare rendering before and after a change |
+| hand-parsing JFR to see what's slow | `profile`, and `perf` for quick frame and tick times |
 | grepping source for a recipe | `items`, then `recipes` |
 | clicking Multiplayer, Direct Connect and Join by coordinates | `connect --address localhost`, or `launch --server` |
 | editing options.txt and restarting for another language | `language --code ru_RU` |
