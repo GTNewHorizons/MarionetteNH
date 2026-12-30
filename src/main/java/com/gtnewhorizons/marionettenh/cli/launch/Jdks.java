@@ -48,6 +48,33 @@ public final class Jdks {
         return out;
     }
 
+    /** The oldest Java that is new enough and has the tool: the CLI's own, JAVA_HOME's or one of Gradle's. */
+    public static File oldest(int major, String tool) {
+        List<File> homes = new ArrayList<>();
+        homes.add(new File(System.getProperty("java.home")));
+        if (System.getenv("JAVA_HOME") != null) homes.add(new File(System.getenv("JAVA_HOME")));
+        for (Installed jdk : installed(folder())) homes.add(jdk.home);
+        File best = null;
+        int bestMajor = Integer.MAX_VALUE;
+        for (File home : homes) {
+            int found = Launcher.majorVersion(home);
+            if (found < major || found >= bestMajor || executable(home, tool) == null) continue;
+            best = home;
+            bestMajor = found;
+        }
+        return best;
+    }
+
+    /** One of a Java's programs, or null when it doesn't have it. */
+    public static File executable(File home, String name) {
+        if (home == null) return null;
+        for (String file : new String[] { "bin/" + name + ".exe", "bin/" + name }) {
+            File found = new File(home, file);
+            if (found.isFile()) return found;
+        }
+        return null;
+    }
+
     public static final class Installed {
 
         final String name;

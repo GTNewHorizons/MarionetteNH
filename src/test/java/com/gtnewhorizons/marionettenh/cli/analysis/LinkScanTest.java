@@ -27,6 +27,7 @@ import javax.tools.ToolProvider;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import com.gtnewhorizons.marionettenh.cli.launch.Jdks;
 import com.gtnewhorizons.marionettenh.command.CommandTable;
 
 class LinkScanTest {
@@ -137,6 +138,61 @@ class LinkScanTest {
         assertEquals(Collections.singletonList("field ylib.Y.gone I  (y-2.0.jar)"), refsOf(all, "x-1.0.jar"));
     }
 
+    /** Only where the jar has been downloaded before, a test shouldn't need the network. */
+    @Test
+    void byteSearchSaysWhereEachBrokenThingIsUsed() throws Exception {
+        assumeTrue(ToolProvider.getSystemJavaCompiler() != null, "needs a JDK to compile the test jars");
+        assumeTrue(Jdks.oldest(17, "java") != null, "needs a Java 17");
+        assumeTrue(
+            new File(System.getProperty("user.home"), ".marionette/tools/bytesearch-" + ByteSearch.VERSION + "-all.jar")
+                .isFile(),
+            "ByteSearch isn't here");
+        Path game = temp.resolve("game");
+        Path mods = Files.createDirectories(game.resolve("mods"));
+        Path build = Files.createDirectories(temp.resolve("build"));
+        buildJars(mods, build, true);
+
+        Map<String, Object> result = scan(
+            game,
+            build.resolve("api-2.0.jar")
+                .toString(),
+            false,
+            true);
+        assertEquals("ByteSearch " + ByteSearch.VERSION, result.get("engine"), String.valueOf(result));
+        assertEquals(Collections.singletonList("api-1.0.jar"), result.get("replaced"));
+        List<String> refs = new ArrayList<>(refsOf(result, "user-1.0.jar"));
+        Collections.sort(refs);
+        assertEquals(
+            Arrays.asList(
+                "MISSING_CLASS lib.Removed @ User:11",
+                "MISSING_FIELD lib.Api.VALUE I @ User:4",
+                "MISSING_FIELD lib.Items.GONE Llib/Items; @ User:7",
+                "MISSING_METHOD lib.Api.call()V @ User:5"),
+            refs);
+        assertEquals(4, ((Number) result.get("missing")).intValue());
+    }
+
+    @Test
+    void aModThePackDoesNotHaveGetsTheBuiltInScan() throws Exception {
+        assumeTrue(ToolProvider.getSystemJavaCompiler() != null, "needs a JDK to compile the test jars");
+        Path game = temp.resolve("game");
+        Path mods = Files.createDirectories(game.resolve("mods"));
+        Path build = Files.createDirectories(temp.resolve("build"));
+        buildJars(mods, build, false);
+        Map<String, Object> result = scan(
+            game,
+            build.resolve("api-2.0.jar")
+                .toString(),
+            false,
+            true);
+        assertEquals("built-in", result.get("engine"));
+        assertTrue(
+            String.valueOf(result.get("note"))
+                .startsWith("api-2.0.jar replaces nothing in mods/"),
+            String.valueOf(result));
+        assertEquals(EXPECTED, refsOf(result, "user-1.0.jar"));
+    }
+
     /** user-1.0.jar compiled against api v1 goes in mods, with api v2 in apiV2Dir. keepOld puts v1 in mods too. */
     private void buildJars(Path mods, Path apiV2Dir, boolean keepOld) throws IOException {
         Path v1 = compile(
@@ -163,13 +219,18 @@ class LinkScanTest {
     }
 
     private Map<String, Object> scan(Path game, String inject, boolean all) throws IOException {
+        return scan(game, inject, all, false);
+    }
+
+    private Map<String, Object> scan(Path game, String inject, boolean all, boolean byteSearch) throws IOException {
         Map<String, Object> raw = new LinkedHashMap<>();
         if (inject != null) raw.put("inject", inject);
         if (all) raw.put("all", "true");
         Map<String, Object> reply = LinkScan.run(
             CommandTable.get("link-scan")
                 .validate(raw),
-            game.toString());
+            game.toString(),
+            byteSearch);
         assertEquals(Boolean.TRUE, reply.get("ok"), String.valueOf(reply));
         @SuppressWarnings("unchecked")
         Map<String, Object> result = (Map<String, Object>) reply.get("result");

@@ -5,7 +5,7 @@ Everything is under `src/main/java/com/gtnewhorizons/marionettenh`:
 | Package | What's in it |
 | --- | --- |
 | `command` | The commands' names, arguments and help, one class per group in `command/table`. The CLI's help, both sides' argument checks, `docs/commands.md` and the MCP tools all come from it |
-| `cli` | `bin/marionette`: targets, sessions, `mcp`, `monitor`. Starting games is in `cli/launch`, `side-check` and `link-scan` in `cli/analysis` |
+| `cli` | `bin/marionette`: targets, sessions, `mcp`, `monitor`. Starting games is in `cli/launch`, `side-check` and `link-scan` in `cli/analysis`. `link-scan --inject` runs a pinned [ByteSearch](https://github.com/GTNewHorizons/ByteSearch), kept in `~/.marionette/tools` |
 | `network` | The control socket. It binds to loopback only and wants the token on every request. The port and token are in `<game>/marionette/control.json`, written fresh each launch and removed on exit |
 | `cli/script`, `common/script` | `run`'s two halves: the CLI finds and compiles scripts, the game hands out its classes, keeps the compiled scripts and runs them |
 | `client` | The game side. `client/command` has a class per kind of command, listed in `GameCommands`. `client/input` feeds and locks the mouse and keyboard, `client/render` is RenderDoc and `render-list`, `client/video` the recorder |

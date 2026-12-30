@@ -69,6 +69,7 @@ public final class CommandSpec {
      * argument was the commonest mistake in a whole test job, and the answer was a trip to the docs each time.
      */
     public String unknownArgument(String key) {
+        if ("dir".equals(key)) return "--dir goes before the command: marionette --dir <game folder> " + name;
         if (args.isEmpty()) return "unknown argument --" + key + " for " + name + ", which takes none";
         String typed = key.toLowerCase(java.util.Locale.ROOT);
         List<String> names = new ArrayList<>();

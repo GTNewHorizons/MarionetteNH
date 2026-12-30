@@ -71,6 +71,11 @@ public final class LinkScan {
     // ---- the command ----
 
     public static Map<String, Object> run(Map<String, Object> args, String explicitDir) throws IOException {
+        return run(args, explicitDir, true);
+    }
+
+    static Map<String, Object> run(Map<String, Object> args, String explicitDir, boolean byteSearch)
+        throws IOException {
         long start = System.nanoTime();
         File gameDir = Connection.findGameDir(explicitDir)
             .getCanonicalFile();
@@ -85,24 +90,18 @@ public final class LinkScan {
         }
 
         List<File> packJars = jars(mods);
+        List<File> replacedJars = new ArrayList<>();
         List<String> replaced = new ArrayList<>();
         List<File> scanned = new ArrayList<>();
         for (File jar : packJars) {
             if (replacedBy(jar, injected)) {
+                replacedJars.add(jar);
                 replaced.add(relative(mods, jar));
             } else {
                 scanned.add(jar);
             }
         }
         scanned.addAll(injected);
-
-        LinkScan scan = new LinkScan();
-        List<File> platform = platformJars(gameDir, (String) args.get("libs"));
-        for (File jar : platform) scan.indexPlatform(jar);
-        for (File jar : scanned) scan.indexMod(jar);
-        if (!Boolean.TRUE.equals(args.get("all"))) {
-            for (File jar : injected) scan.focus.add(jar.getName());
-        }
 
         Pattern from;
         Pattern to;
@@ -112,9 +111,40 @@ public final class LinkScan {
         } catch (PatternSyntaxException e) {
             return Launcher.failure("bad_args", e.getMessage());
         }
+        int limit = ((Number) args.get("limit")).intValue();
+        List<File> platform = platformJars(gameDir, (String) args.get("libs"));
+
+        String fallback = null;
+        if (byteSearch && !injected.isEmpty() && !Boolean.TRUE.equals(args.get("all"))) {
+            File added = notInPack(packJars, injected);
+            if (added != null) {
+                fallback = added.getName() + " replaces nothing in mods/, so ByteSearch has nothing to compare it with";
+            } else {
+                try {
+                    Map<String, Object> result = new LinkedHashMap<>();
+                    result.put("gameDir", gameDir.getPath());
+                    result.put("engine", "ByteSearch " + ByteSearch.VERSION);
+                    result
+                        .putAll(ByteSearch.check(gameDir, packJars, replacedJars, injected, platform, from, to, limit));
+                    result.put("injected", names(injected));
+                    result.put("replaced", replaced);
+                    result.put("seconds", seconds(start));
+                    return Launcher.success(result);
+                } catch (IOException e) {
+                    fallback = e.getMessage();
+                }
+            }
+        }
+
+        LinkScan scan = new LinkScan();
+        for (File jar : platform) scan.indexPlatform(jar);
+        for (File jar : scanned) scan.indexMod(jar);
+        if (!Boolean.TRUE.equals(args.get("all"))) {
+            for (File jar : injected) scan.focus.add(jar.getName());
+        }
+
         Map<String, Set<String>> found = scan.check(from, to);
 
-        int limit = ((Number) args.get("limit")).intValue();
         int missing = 0;
         int listed = 0;
         Map<String, Object> byJar = new LinkedHashMap<>();
@@ -132,6 +162,8 @@ public final class LinkScan {
 
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("gameDir", gameDir.getPath());
+        result.put("engine", "built-in");
+        if (fallback != null) result.put("note", fallback + ". Mixins and changed modifiers weren't checked");
         result.put("missing", missing);
         result.put("byJar", byJar);
         if (listed < missing) result.put("truncated", Boolean.TRUE);
@@ -139,9 +171,7 @@ public final class LinkScan {
         result.put("jars", scanned.size());
         result.put("classes", scan.classJar.size());
         if (!injected.isEmpty()) {
-            List<String> names = new ArrayList<>();
-            for (File jar : injected) names.add(jar.getName());
-            result.put("injected", names);
+            result.put("injected", names(injected));
             result.put("replaced", replaced);
             result.put("scope", scan.focus.isEmpty() ? "all" : "injected");
         }
@@ -149,8 +179,30 @@ public final class LinkScan {
         for (File jar : platform) platformNames.add(jar.getName());
         result.put("platformJars", platformNames);
         if (!scan.unreadable.isEmpty()) result.put("unreadable", new ArrayList<>(scan.unreadable));
-        result.put("seconds", Math.round((System.nanoTime() - start) / 1e7) / 100.0);
+        result.put("seconds", seconds(start));
         return Launcher.success(result);
+    }
+
+    private static double seconds(long start) {
+        return Math.round((System.nanoTime() - start) / 1e7) / 100.0;
+    }
+
+    private static List<String> names(List<File> jars) {
+        List<String> names = new ArrayList<>();
+        for (File jar : jars) names.add(jar.getName());
+        return names;
+    }
+
+    /** An injected jar that doesn't take the place of any in the pack, or null. */
+    private static File notInPack(List<File> packJars, List<File> injected) {
+        for (File jar : injected) {
+            boolean found = false;
+            for (File packJar : packJars) {
+                if (replacedBy(packJar, Collections.singletonList(jar))) found = true;
+            }
+            if (!found) return jar;
+        }
+        return null;
     }
 
     private static List<String> split(String list) {

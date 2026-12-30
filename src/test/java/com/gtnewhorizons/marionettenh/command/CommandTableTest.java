@@ -170,6 +170,10 @@ class CommandTableTest {
             .unknownArgument("ticks");
         assertTrue(key.contains("did you mean --hold-ticks?"), key);
         assertEquals(
+            "--dir goes before the command: marionette --dir <game folder> link-scan",
+            CommandTable.get("link-scan")
+                .unknownArgument("dir"));
+        assertEquals(
             "unknown argument --x for hello, which takes none",
             CommandTable.get("hello")
                 .unknownArgument("x"));

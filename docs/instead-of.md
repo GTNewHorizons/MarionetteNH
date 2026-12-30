@@ -13,7 +13,7 @@ The usual way of doing something in a GTNH dev setup, and the command that does 
 | clicking through an ME terminal to see what's stored or order a craft | `ae-network`, `ae-craft --item ... --wait` |
 | encoding patterns in a pattern terminal | `ae-pattern --in ... --out ... --crafting` |
 | `javap` on pack jars | `class-info`, mixins included |
-| a six minute launch that dies with NoSuchFieldError because a branch jar is newer or older than the pack | `link-scan --inject <jars>` first, a few seconds |
+| a six minute launch that dies with NoSuchFieldError or a mixin that no longer applies, because a branch jar is newer or older than the pack | `link-scan --inject <jars>` first, a few seconds |
 | singleplayer tests to show server code never calls client only code, which they can't (singleplayer strips nothing) | `side-check` in the mod's repo, offline in seconds, `--diff origin/master...` for a review |
 | grep the log in a loop | `wait-for --log REGEX` |
 | wondering if the client got the NBT | `block` shows both sides and the keys that differ |

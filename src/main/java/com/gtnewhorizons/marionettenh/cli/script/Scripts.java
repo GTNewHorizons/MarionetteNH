@@ -80,7 +80,8 @@ public final class Scripts {
             built = new ScriptCompiler(new GameClasses(connection), dev ? null : McpNames.load(), gameJava)
                 .compile(source, ownJava);
         } else {
-            File jdk = jdkFor(gameJava);
+            // The nearest to the game's own Java
+            File jdk = Jdks.oldest(gameJava, "javac");
             if (jdk == null) {
                 return Launcher.failure(
                     "no_compiler",
@@ -133,31 +134,6 @@ public final class Scripts {
 
     // ---- compiling on another JDK ----
 
-    /** The oldest JDK that is new enough, as the nearest to the game's own Java. */
-    private static File jdkFor(int gameJava) {
-        List<File> homes = new ArrayList<>();
-        homes.add(new File(System.getProperty("java.home")));
-        if (System.getenv("JAVA_HOME") != null) homes.add(new File(System.getenv("JAVA_HOME")));
-        for (Jdks.Installed jdk : Jdks.installed(Jdks.folder())) homes.add(jdk.home);
-        File best = null;
-        int bestMajor = Integer.MAX_VALUE;
-        for (File home : homes) {
-            int major = Launcher.majorVersion(home);
-            if (major < gameJava || major >= bestMajor || executable(home, "javac") == null) continue;
-            best = home;
-            bestMajor = major;
-        }
-        return best;
-    }
-
-    private static File executable(File jdk, String name) {
-        for (String file : new String[] { "bin/" + name + ".exe", "bin/" + name }) {
-            File found = new File(jdk, file);
-            if (found.isFile()) return found;
-        }
-        return null;
-    }
-
     @SuppressWarnings("unchecked")
     private static Map<String, Object> compileOn(File jdk, File gameDir, ScriptSource source, int gameJava, boolean dev)
         throws IOException, InterruptedException {
@@ -169,7 +145,8 @@ public final class Scripts {
         job.put("dev", dev);
         String classpath = System.getProperty("java.class.path");
         Process child = new ProcessBuilder(
-            executable(jdk, "java").getAbsolutePath(),
+            Jdks.executable(jdk, "java")
+                .getAbsolutePath(),
             "-cp",
             classpath,
             Scripts.class.getName()).redirectErrorStream(true)

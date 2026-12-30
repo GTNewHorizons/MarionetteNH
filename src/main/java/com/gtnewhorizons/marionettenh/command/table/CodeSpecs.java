@@ -44,17 +44,19 @@ public final class CodeSpecs {
                 CommandTable.CODE,
                 "Check before a launch that the jars in mods/ still link: the classes, fields and methods one mod uses"
                     + " from another that the other jar doesn't have. Catches a NoSuchFieldError from a branch build"
-                    + " that's newer or older than the pack in seconds instead of a failed launch. Only references from"
-                    + " one jar into packages another mod jar owns are checked, so optional integrations with absent"
-                    + " mods, a jar's own leftovers and members inherited from vanilla or the launcher's libraries"
-                    + " don't show up.")
+                    + " that's newer or older than the pack in seconds instead of a failed launch. --inject runs"
+                    + " ByteSearch, which sees broken mixins, reflection and changed modifiers too and says where each"
+                    + " is used. Without it only the pack itself is checked, by a simpler built-in scan that skips"
+                    + " integrations with absent mods and a jar's own leftovers.")
             .arg(
                 string(
                     "inject",
-                    "Jars, comma separated, to check as if launch had injected them. Pack jars sharing a modid or"
-                        + " file name stem with one are left out, as runFullPackClient does. Only problems the"
-                        + " injected jars cause or have are listed, unless --all."))
-            .arg(bool("all", "With --inject, also list problems the pack already had.").def(Boolean.FALSE))
+                    "Jars, comma separated, to check as if launch had injected them. Each takes the place of the pack"
+                        + " jars sharing its modid or file name stem, as in runFullPackClient. Only what breaks"
+                        + " compared with those is listed, so a pack already holding the same build comes back clean."))
+            .arg(
+                bool("all", "With --inject, also list problems the pack already had. Built-in scan only.")
+                    .def(Boolean.FALSE))
             .arg(string("from", "Only references made by jars whose file name matches this regex."))
             .arg(string("to", "Only references to classes whose name matches this regex, such as ^gregtech\\."))
             .arg(
@@ -66,12 +68,15 @@ public final class CodeSpecs {
                 integer("limit", "Most references to list. The count covers them all.").def(200L)
                     .range(1, 100000))
             .returns(
-                "missing, the count, and byJar, each referring jar with what it can't link and the jar that should"
-                    + " have it. unresolved counts references whose parent chain left the readable jars. Also"
-                    + " jars, classes, injected, replaced, scope, platformJars and seconds.")
+                "missing, the count, and byJar, each referring jar with what it can't link. engine says which check"
+                    + " ran. ByteSearch gives its finding code, the member and where it's used, as in MISSING_METHOD"
+                    + " a.Api.call()V @ User:12, with warnings counting the less certain ones. It needs Java 17 or"
+                    + " newer, Gradle's will do, and is downloaded once. Without either, or for a mod the pack doesn't"
+                    + " have, the built-in scan runs and note says why. That one gives the jar that should have the"
+                    + " member, and unresolved counts what it couldn't decide.")
             .cliOnly()
             .example(
-                "marionette link-scan --dir run/fullpack/Client --inject ../GT5-Unofficial/build/libs/gregtech-5.09.55.38.jar")
+                "marionette --dir run/fullpack/Client link-scan --inject ../GT5-Unofficial/build/libs/gregtech-5.09.55.38.jar")
             .build(),
         CommandSpec.of(
             "run",

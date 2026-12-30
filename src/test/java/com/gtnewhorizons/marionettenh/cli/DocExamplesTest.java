@@ -29,7 +29,7 @@ class DocExamplesTest {
     void everyCommandInTheDocsParses() throws Exception {
         StringBuilder docs = new StringBuilder();
         for (String page : new String[] { "README.md", "AGENTS.md", "docs/guide.md", "docs/agents.md",
-            "docs/internals.md" }) {
+            "docs/internals.md", "docs/commands.md" }) {
             docs.append(new String(Files.readAllBytes(new File(page).toPath()), StandardCharsets.UTF_8))
                 .append('\n');
         }
